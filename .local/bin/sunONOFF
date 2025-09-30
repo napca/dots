@@ -1,9 +1,8 @@
 #!/bin/bash
-
-source ./sunvar.sh
+source $(dirname $(realpath $0))/sunvar.sh
 
 if pgrep -x "wlsunset" >/dev/null; then
     pkill wlsunset >/dev/null 2>&1
 else
-    wlsunset -t $VAR -s 20:00 -S 8:00 >/dev/null 2>&1 &
+  wlsunset -t $VAR -T $(($VAR + 1)) >/dev/null 2>&1 &
 fi

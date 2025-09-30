@@ -10,7 +10,7 @@
     "control-center-margin-bottom": 5,
     "control-center-margin-right": 5,
     "control-center-margin-left": 0,
-    "notification-window-width": 325,
+    "notification-window-width": 350,
     "notification-icon-size": 48,
     "notification-body-image-height": 160,
     "notification-body-image-width": 200,
@@ -36,6 +36,7 @@
         "buttons-grid",
         "dnd",
         "backlight",
+        "backlight#x61",
         "volume",
         "mpris",
         "title",
@@ -59,6 +60,10 @@
             "image-radius": 20
         },
         "backlight": {
+            "label": "󰃟 ",
+            "subsystem": "backlight"
+        },
+        "backlight#x61": {
             "label": "󰃟 ",
             "subsystem": "backlight",
             "device": "acpi_video0"

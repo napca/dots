@@ -27,4 +27,6 @@ export XDG_MUSIC_DIR="$HOME/mus"
 export XDG_PICTURES_DIR="$HOME/pic"
 export XDG_VIDEOS_DIR="$HOME/vid"
 export XDG_CURRENT_DESKTOP="gnome"
+export ANDROID_HOME=/opt/android-sdk
+export ANDROID_SDK_ROOT=/opt/android-sdk
 #export QT_QPA_PLATFORMTHEME=qt5ct

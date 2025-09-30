@@ -4,16 +4,6 @@
 configs:
 - level: 0
   monitors:
-  - id: "b365753f9ef69e269dff42dbae4067caf6ce463e"
-    display_name: "Wayland output 1"
-    geometry:
-      x: 0
-      y: 0
-      width: 764
-      height: 859
-  icons: {}
-- level: 0
-  monitors:
   - id: "9ca4a1b34b1078572c2f5768c45770552bc51ed1"
     display_name: "BOE - 0x09DE - eDP-1"
     geometry:
@@ -61,16 +51,16 @@ configs:
     "/home/napca/dsk/Adobe Reader 8.desktop":
       row: 0
       col: 3
-    "davs://napca@cloud.disroot.org/remote.php/webdav":
-      row: 3
-      col: 0
-      last_seen: 1736687519049259
-    "/home/napca/dsk/iTunes.desktop":
-      row: 1
-      col: 1
     "/home/napca/dsk/steam.desktop":
       row: 3
       col: 1
+    "/home/napca/dsk/iTunes.desktop":
+      row: 1
+      col: 1
+    "davs://napca@cloud.disroot.org/remote.php/webdav":
+      row: 3
+      col: 0
+      last_seen: 1752062789913068
     "/home/napca/dsk/Need for Speed Underground 2.desktop":
       row: 6
       col: 0
@@ -80,6 +70,9 @@ configs:
     "/home/napca/dsk/Adobe Reader 8.lnk":
       row: 1
       col: 3
+    "/home/napca/dsk/LEGO\xAE Indiana Jones\u2122 2 - The Adventure Continues.desktop":
+      row: 4
+      col: 0
     "/home/napca/dsk/home.des.csv":
       row: 2
       col: 2
@@ -92,3 +85,13 @@ configs:
     "/":
       row: 1
       col: 0
+- level: 0
+  monitors:
+  - id: "b365753f9ef69e269dff42dbae4067caf6ce463e"
+    display_name: "Wayland output 1"
+    geometry:
+      x: 0
+      y: 0
+      width: 764
+      height: 859
+  icons: {}

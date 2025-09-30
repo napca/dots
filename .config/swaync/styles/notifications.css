@@ -49,19 +49,16 @@
 
 
 .floating-notifications.background .notification-row .notification-background .notification {
-    padding: 0.4rem;
+    /* padding: 0.4rem; */
     border-radius: 0.8rem;
+    padding: 4px 0px;
 }
 
 .floating-notifications.background .notification-row .notification-background .notification.critical {
     border: 2px solid @red;
+    padding: 4px 0px;
 }
 
-.floating-notifications.background .notification-row .notification-background .notification .notification-content {}
-
-.floating-notifications.background .notification-row .notification-background .notification>*:last-child>* {
-    min-height: 3.4em;
-}
 
 .inline-reply {
     background: @surface;
@@ -94,12 +91,12 @@
 
 .notification-action {
     background-color: @surface;
-    border-radius: 20px;
-    margin: 4px;
-    padding: 11px 4px;
+    border: 2px solid @surface;
+    border-radius: 12px;
+    padding: 6px 4px;
+    margin-bottom: 4px;
     font-size: 9px;
-    font-weight: 500;
-    margin-bottom: 100px;
+    font-weight: 300;
 }
 
 .floating-notifications.background .notification-row .notification-background .notification>*:last-child>* .notification-action:hover {

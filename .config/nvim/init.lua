@@ -41,9 +41,22 @@ dofile(vim.g.base46_cache .. "statusline")
 require "options"
 require "nvchad.autocmds"
 require 'lspconfig'.qmlls.setup{}
+require 'lspconfig'.clangd.setup{}
 require 'lspconfig'.pyright.setup{}
 require 'lspconfig'.asm_lsp.setup{}
 require 'lspconfig'.texlab.setup{}
+require 'lspconfig'.marksman.setup{}
+require 'lspconfig'.kotlin_language_server.setup{
+  settings = {
+    kotlin = {
+      compiler = {
+        jvm = {
+          target = "1.8";
+        }
+      };
+    };
+  }
+}
 require 'lspconfig'.gopls.setup{}
 vim.schedule(function()
   require "mappings"

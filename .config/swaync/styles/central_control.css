@@ -57,8 +57,9 @@
     margin: 2px 1px;
     font-family: CommitMono Nerd Font;
     font-size: 3rem;
-    border-radius: 20px;
-    padding: 0px 5px;
+    border-radius: 0px;
+    padding: 0px 0px;
+    margin-bottom: 3px;
 }
 .widget-buttons-grid * {
   font-size: 20px;
@@ -68,10 +69,10 @@
 .widget-buttons-grid>flowbox>flowboxchild>button {
     border: 3px solid @surface;
     margin: 4px 3px;
-    padding: 0.75rem 2.25rem;
+    padding: 0.75rem 3rem;
     background: @surface;
     color: @crust;
-    border-radius: 32px;
+    border-radius: 1.78rem;
 }
 
 .widget-buttons-grid>flowbox>flowboxchild>button label {
@@ -147,19 +148,14 @@
 
 /* Music player */
 .widget-mpris {
-    background-color: transparent;
-    color: transparent;
     border-radius: 20px;
     margin: 0px 0px 0px 0px;
     padding-top: 10px;
-    box-shadow: none;
 }
 
 .widget-mpris-player {
     border-radius: 20px;
-    background-color: alpha(#303030, 0.4);
-    box-shadow: none;
-    padding: 4px;
+    background-color: black;
 }
 .widget-mpris>box>button:hover{
   color: transparent;
@@ -167,21 +163,30 @@
 }
 .widget-mpris>box>button {
     border-radius: 20px;
-    background-color: transparent;
     color: transparent;
     padding: 0px 0px;
-    margin: 55px -30px;
+    margin: 0px -20px;
+    filter: opacity(0);
+}
+.widget-mpris .widget-mpris-player .mpris-background {
+  filter: blur(6px) brightness(0.6);
+  background-color: black;
 }
 
 .widget-mpris button {
     background-color: @active;
     color: transparent;
     border-radius: 20px;
-    margin: 0px 0px;
-
-    padding: 4px
+    margin: 10px 0px;
+    padding: 8px;
 }
 
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-title {
+  font-size: 1.1rem;
+}
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-subtitle {
+  font-size: 0.9rem;
+}
 .widget-mpris button:hover {
     background-color: @activehover;
     color: @lavender;
@@ -240,29 +245,16 @@
     border-radius: 20px;
     border: 2px solid @surface;
     margin: 4px 0;
-    padding: 8px 8px 8px 16px;
+    padding: 4px 8px;
 }
 
 
 
 .control-center .notification-row .notification-background .notification>*:last-child>* {
-    min-height: 3.3em;
-    margin-bottom: 5px;
+    /* min-height: 3.3em; */
 }
 
-.control-center .notification-row .notification-background .notification>*:last-child>* .notification-action {
-    background-color: @surface;
-    border-radius: 20px;
-    margin: 2px;
-    padding: 12px 4px;
-    font-size: 9px;
-    font-weight: 500;
-}
 
-.notification-action {
-    font-size: 8px;
-    font-weight: 400;
-}
 
 .control-center .notification-row .notification-background .notification>*:last-child>* .notification-action:hover {
     background-color: @hover;
@@ -331,9 +323,9 @@ trough highlight {
 }
 /* Do not disturb */
 .widget-dnd {
-    color: @text;
-    background-color: @surface;
-  margin-left: 218px;
+  color: @text;
+  background-color: @surface;
+  margin-left: 280px;
   margin-right: 5px;
   padding-right: 0px;
   border-radius: 99px;
@@ -342,6 +334,7 @@ trough highlight {
   color: transparent;
   min-width: 0px;
   border-radius: 0;
+  margin: 0;
 }
 .widget-dnd>label {
   color: alpha(white, 0.4);
@@ -355,7 +348,7 @@ trough highlight {
     margin: 4px 0px;
     padding: 3px 3px;
     margin-right: 5px;
-    border-radius: 20px;
+    border-radius: 12px;
     border: 2px solid @surface;
 }
 

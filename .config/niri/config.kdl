@@ -4,7 +4,7 @@ workspace "term"
 workspace "browser"
 workspace "chat"
 window-rule {
-  match app-id="Alacritty"
+  match app-id="kitty"
   open-on-workspace "term"
   open-fullscreen true
 }
@@ -18,8 +18,9 @@ window-rule {
     draw-border-with-background false
 }
 window-rule {
-  match app-id=r#"org\.telegram\.desktop|nheko"#
+  match app-id=r#"org\.telegram\.desktop|nheko|dino"#
   open-on-workspace "chat"
+  default-column-width { proportion 0.25; }
 }
 input {
     warp-mouse-to-focus
@@ -228,10 +229,10 @@ cursor {
 // You can change the path where screenshots are saved.
 // A ~ at the front will be expanded to the home directory.
 // The path is formatted with strftime(3) to give you the screenshot date and time.
-screenshot-path "~/pic/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+// screenshot-path "~/pic/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
 // You can also set this to null to disable saving screenshots to disk.
-// screenshot-path null
+screenshot-path null
 
 // Settings for the "Important Hotkeys" overlay.
 hotkey-overlay {
@@ -286,12 +287,12 @@ binds {
     Mod+WheelScrollRight cooldown-ms=200 { focus-column-right; }
     Mod+WheelScrollLeft cooldown-ms=200 { focus-column-left; }
     Mod+Left  { focus-column-left; }
-    Mod+Down  { focus-window-or-workspace-down; }
-    Mod+Up    { focus-window-or-workspace-up; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
     Mod+Right { focus-column-right; }
     Mod+N     { focus-column-left; }
-    Mod+E     { focus-window-or-workspace-down; }
-    Mod+O     { focus-window-or-workspace-up; }
+    Mod+E     { focus-window-down; }
+    Mod+O     { focus-window-up; }
     Mod+I     { focus-column-right; }
     Alt+Tab    {focus-window-down-or-column-right;}
     Alt+Shift+Tab    {focus-window-up-or-column-left;}
@@ -305,8 +306,8 @@ binds {
     Mod+Shift+Up    { move-window-up; }
     Mod+Shift+Right { move-column-right; }
     Mod+Shift+N     { move-column-left; }
-    Mod+Shift+E     { move-window-down-or-to-workspace-down; }
-    Mod+Shift+O     { move-window-up-or-to-workspace-up; }
+    Mod+Shift+E     { move-window-down; }
+    Mod+Shift+O     { move-window-up; }
     Mod+Shift+I     { move-column-right; }
     Mod+F           { swap-window-left;}
     Mod+semicolon           { swap-window-right;}
@@ -319,7 +320,9 @@ binds {
     // Mod+Ctrl+K     { move-window-up-or-to-workspace-up; }
 
     Mod+Home { focus-column-first; }
+    Mod+G { focus-column-first; }
     Mod+End  { focus-column-last; }
+    Mod+Y  { focus-column-last; }
     Mod+Ctrl+Home { move-column-to-first; }
     Mod+Ctrl+End  { move-column-to-last; }
 
@@ -470,10 +473,11 @@ environment {
 }
 window-rule {
     clip-to-geometry true
-    geometry-corner-radius 8
+    geometry-corner-radius 12
+    draw-border-with-background false
 }
 window-rule {
-    match app-id="firefox$" title="^Picture-in-Picture$"
+    match title="^Picture-in-Picture$"
 
     open-floating true
     default-floating-position x=32 y=32 relative-to="bottom-left"
@@ -486,6 +490,11 @@ layer-rule {
     place-within-backdrop true
 }
 prefer-no-csd
+animations{
+   workspace-switch {
+     off
+    }
+}
 // Settings for debugging. Not meant for normal use.
 // These can change or stop working at any point with little notice.
 debug {

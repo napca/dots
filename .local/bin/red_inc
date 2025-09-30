@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Source the sunvar.sh script to get the variable
-source $HOME/.local/bin/sunvar.sh
+source $(dirname $(realpath $0))/sunvar.sh
 
 # Check if the variable is set. If not, set it to 3500
 if [ -z "$VAR" ]; then
@@ -26,4 +26,4 @@ if pgrep -x "wlsunset" >/dev/null; then
 fi
 
 # Run wlsunset with the new value
-wlsunset -t $VAR -s 20:00 -S 8:00
+wlsunset -t $VAR -T $(($VAR + 1)) >/dev/null 2>&1 &

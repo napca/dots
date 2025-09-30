@@ -12,27 +12,11 @@
       <property name="RefreshRate" type="double" value="60.000999999999998"/>
       <property name="Rotation" type="int" value="0"/>
       <property name="Reflection" type="string" value="0"/>
-      <property name="Scale" type="double" value="1"/>
+      <property name="Scale" type="double" value="1.25"/>
       <property name="Position" type="empty">
         <property name="X" type="int" value="0"/>
         <property name="Y" type="int" value="0"/>
       </property>
     </property>
-    <property name="HDMI-A-1" type="string" value="OPTi Inc - Optoma - HDMI-A-1">
-      <property name="EDID" type="string" value="2131ca4f435bb45baa1f8ad51adbfcd1540aa836"/>
-      <property name="Active" type="bool" value="true"/>
-      <property name="Resolution" type="string" value="1920x1080"/>
-      <property name="RefreshRate" type="double" value="60"/>
-      <property name="Rotation" type="int" value="0"/>
-      <property name="Reflection" type="string" value="0"/>
-      <property name="Scale" type="double" value="1"/>
-      <property name="Position" type="empty">
-        <property name="X" type="int" value="0"/>
-        <property name="Y" type="int" value="0"/>
-      </property>
-    </property>
-  </property>
-  <property name="Schemes" type="empty">
-    <property name="Apply" type="string" value="Default"/>
   </property>
 </channel>
