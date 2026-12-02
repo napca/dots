@@ -7,6 +7,9 @@ swaync &
 ) &
 sleep 0.8
 kdeconnect-indicator &
+nm-applet &
+blueman-applet &
+syncthingtray &
 gnome-keyring-daemon -r -d &
 gnome-calendar --gapplication-service &
 gnome-clocks --gapplication-service &

@@ -61,9 +61,9 @@ alias xi 'sudo xbps-install'
 alias xu 'sudo xbps-install -Su'
 alias xq 'sudo xbps-query -Rs'
 alias xr 'sudo xbps-remove'
-alias proton 'DXVK_HUD=fps STEAM_COMPAT_CLIENT_INSTALL_PATH=.local/share/Steam STEAM_COMPAT_DATA_PATH=$HOME/pfx/proton ~/.steam/steam/steamapps/common/Proton\ 9.0\ \(Beta\)/proton run'
+alias proton 'DXVK_HUD=fps STEAM_COMPAT_CLIENT_INSTALL_PATH=.local/share/Steam STEAM_COMPAT_DATA_PATH=$HOME/pfx/proton ~/.steam/steam/steamapps/common/Proton\ 10.0/proton run'
 alias protonexp 'DXVK_HUD=fps STEAM_COMPAT_CLIENT_INSTALL_PATH=.local/share/Steam STEAM_COMPAT_DATA_PATH=$HOME/pfx/protonexp ~/.steam/steam/steamapps/common/Proton\ -\ Experimental/proton run'
-alias protonge 'DXVK_HUD=fps STEAM_COMPAT_CLIENT_INSTALL_PATH=.local/share/Steam STEAM_COMPAT_DATA_PATH=$HOME/pfx/protonge $HOME/.local/share/Steam/compatibilitytools.d/proton-ge-custom/proton run'
+alias protonge 'DXVK_HUD=fps STEAM_COMPAT_CLIENT_INSTALL_PATH=.local/share/Steam STEAM_COMPAT_DATA_PATH=$HOME/pfx/protonge $HOME/.local/share/Steam/compatibilitytools.d/GE-Proton10-34/proton run'
 alias protonge32 'DXVK_HUD=fps STEAM_COMPAT_CLIENT_INSTALL_PATH=.local/share/Steam STEAM_COMPAT_DATA_PATH=$HOME/pfx/protonge32 WINEARCH=win32 /usr/share/steam/compatibilitytools.d/proton-ge-custom/proton run'
 #wgu() {
 #    sudo wg-quick down $1;doas wg-quick up $1
@@ -80,3 +80,7 @@ alias mpv 'mpv --screenshot-format=png --screenshot-directory=~/pic/Screenshots/
 alias zzz 'swaylock -c 000000 & sudo /usr/bin/zzz'
 alias ZZZ 'swaylock -c 000000 & sudo /usr/bin/ZZZ'
 alias lock 'swaylock -c 000000'
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/napca/.local/bin" $PATH

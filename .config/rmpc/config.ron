@@ -13,7 +13,8 @@
     wrap_navigation: false,
     enable_mouse: true,
     status_update_interval_ms: 1000,
-    select_current_song_on_change: false,
+    select_current_song_on_change: true,
+    center_current_song_on_change: true,
     album_art: (
         method: Sixel,
         max_size_px: (width: 1200, height: 1200),

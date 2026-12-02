@@ -1,9 +1,9 @@
 #set Input configs
 input "type:touchpad" {
-  tap disabled
+  tap enabled
   #events disabled
   dwtp enabled
-  dwt enabled
+  dwt disabled
   accel_profile adaptive
   pointer_accel 0.4
 }
@@ -42,12 +42,12 @@ set {
   $red		    #f7768e
   $green		  #9ece6a
   $yellow		  #e0af68
-  $darkblue   #5A76B2
+  $darkblue   #30457A
   $blue		    #6798FF
   $white		  #c0caf5
   $bg         #1a1b26
   $bglighter	#414868
-  $bglight	  #15161e
+  $bglight	  #323340
 }
 ##Home row direction keys
 set $left n
@@ -56,7 +56,7 @@ set $up o
 set $right i
 
 #Your preferred terminal emulator
-set $term foot ~/.local/bin/starttmux
+set $term konsole -e ~/.local/bin/starttmux
 
 #set $voldown pactl set-sink-volume @DEFAULT_SINK@ -2% && pactl get-sink-volume @DEFAULT_SINK@ | awk 'NR==1{print substr($5,1,length($5)-1)}' > $WOBSOCK
 #set $volup pactl set-sink-volume @DEFAULT_SINK@ +2% && pactl get-sink-volume @DEFAULT_SINK@ | awk 'NR==1{print substr($5,1,length($5)-1)}' > $WOBSOCK
@@ -76,7 +76,7 @@ set $brightup swayosd-client --brightness raise
 floating_modifier $mod normal
 output * bg ~/.config/niri/wall.jpg fill
 output LVDS-1 mode     1024x768@60Hz
-output eDP-1 scale 1.25
+output eDP-1 scale 1.33
 
 seat seat0 xcursor_theme 'elementary' 24
 bindswitch --locked lid:on exec systemctl suspend
@@ -213,15 +213,15 @@ bindsym --to-code {
   --locked $mod+minus exec mpc volume -2
 
   #resizing your window
-  $mod+Control+$left resize shrink width 35 px or 35 ppt
-  $mod+Control+$down resize grow height 35 px or 35 ppt
-  $mod+Control+$up resize shrink height 35 px or 35 ppt
-  $mod+Control+$right resize grow width 35 px or 35 ppt
+  $mod+Control+$left resize shrink width 10 px or 10 ppt
+  $mod+Control+$down resize grow height 10 px or 10 ppt
+  $mod+Control+$up resize shrink height 10 px or 10 ppt
+  $mod+Control+$right resize grow width 10 px or 10 ppt
 
-  $mod+Control+left resize shrink width 35 px or 35 ppt
-  $mod+Control+down resize grow height 35 px or 35 ppt
-  $mod+Control+up resize shrink height 35 px or 35 ppt
-  $mod+Control+right resize grow width 35 px or 35 ppt
+  $mod+Control+left resize shrink width 10 px or 10 ppt
+  $mod+Control+down resize grow height 10 px or 10 ppt
+  $mod+Control+up resize shrink height 10 px or 10 ppt
+  $mod+Control+right resize grow width 10 px or 10 ppt
   #playerctl for function buttons
   #screenshot
   $mod+Print exec grimshot copy output
@@ -236,11 +236,13 @@ bindsym --to-code {
   gaps inner  5 
   gaps outer  2 
   default_border pixel 2
-#	colorclass		          border	        background    text  	indicator	  child_border
-  client.focused 	  	    $transparent    $bglighter    $white  $blue		$darkblue
-  client.focused_inactive	$transparent		$bg		        $white	$bg		      $bg
-  client.unfocused  	    $transparent 		$bg	          $white	$blue		$bg
-  client.urgent   		    $yellow		      $yellow		    $bg	    $yellow	  	$yellow
+
+      # window colors
+      #                       border              background         text                 indicator
+      client.focused          $darkblue          $darkblue         $white               $darkblue
+      client.unfocused        $bglight            $bg                $white               $bg
+      client.focused_inactive $bglight            $bglight           $white               $bglight
+      client.urgent           $yellow             $yellow            $white               $yellow
 #assign windows to open in said workspace
   for_window {
 #        [title="Picture-in-Picture"] border none
@@ -280,7 +282,19 @@ exec swayidle -w \
   resume 'swaymsg "output * power on"' \
   before-sleep '~/.config/sway/lock.sh' \
   lock 'pgrep -x swaylock || swaylock -k -c 101010'
-
+layer_effects "notif" blur enable; shadows enable; corner_radius 20
+layer_effects "osd" blur enable; shadows enable; corner_radius 20
+layer_effects "work"  shadows enable
+layer_effects "panel" shadows enable
+layer_effects "calendarbox"shadows enable; corner_radius 12
+default_dim_inactive 0.2
+blur_passes 3
+blur_radius 3
+blur_noise 0.1
+blur on
+corner_radius 6
+shadows enable
+shadows_on_csd enable
 exec_always {
 ##These always run when you reload sway
   xset r 66

@@ -1,3 +1,4 @@
+vim.cmd('source ~/.config/nvim/1')
 vim.g.base46_cache = vim.fn.stdpath "data" .. "/base46/"
 vim.g.mapleader = " "
 vim.g.vimtex_compiler_latexmk = {
@@ -40,25 +41,10 @@ dofile(vim.g.base46_cache .. "statusline")
 
 require "options"
 require "nvchad.autocmds"
-require 'lspconfig'.qmlls.setup{}
-require 'lspconfig'.clangd.setup{}
-require 'lspconfig'.pyright.setup{}
-require 'lspconfig'.asm_lsp.setup{}
-require 'lspconfig'.texlab.setup{}
-require 'lspconfig'.marksman.setup{}
-require 'lspconfig'.kotlin_language_server.setup{
-  settings = {
-    kotlin = {
-      compiler = {
-        jvm = {
-          target = "1.8";
-        }
-      };
-    };
-  }
-}
-require 'lspconfig'.gopls.setup{}
 vim.schedule(function()
   require "mappings"
 end)
 vim.cmd("set culopt=both")
+vim.o.termguicolors = true
+vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
+vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")

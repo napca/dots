@@ -22,14 +22,13 @@ sleep 1
     mpd-mpris
 ) &
 sleep 1.3
-swayosd-server --top-margin=0.05 &
+swayosd-server --top-margin=0.145 &
 #sleep 0.4;(nekoray &
 #firefox &
 #QT_QPA_PLATFORMTHEME=gtk3 telegram-desktop) &
 gsettings set org.gnome.desktop.interface gtk-theme 'WhiteSur-Dark-solid' &
 gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' &
 gsettings set org.gnome.desktop.interface cursor-theme 'elemenary' &
-gsettings set org.gnome.desktop.interface font-name 'JetBrains Nerd Font Mono 11' &
 import-gsettings &
 /lib/kdeconnectd &
 sway-audio-idle-inhibit &

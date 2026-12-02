@@ -27,10 +27,13 @@
   base46 = {
     theme = "onedark", -- default theme
     hl_add = {},
-    hl_override = {},
+   hl_override = {
+        bg = { "black", "blue", 10 },
+          CursorLine = {bg= "black2"},
+   },
     integrations = {},
     changed_themes = {},
-    transparency = false,
+    transparency = true,
     theme_toggle = { "onedark", "one_light" },
   },
 

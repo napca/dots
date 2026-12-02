@@ -28,3 +28,7 @@ export XDG_MUSIC_DIR="$HOME/mus"
 export XDG_PICTURES_DIR="$HOME/pic"
 export XDG_VIDEOS_DIR="$HOME/vid"
 export QT_QPA_PLATFORMTHEME=qt6ct
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/napca/.local/bin:$PATH"

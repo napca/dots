@@ -1,3 +1,4 @@
+art_filename: albumart
 directory: ~/mus
 plugins: deezer fromfilename fetchart lyrics fish edit embedart smartplaylist mpdupdate play
 smartplaylist:
@@ -19,13 +20,16 @@ play:
   command: /home/napca/.config/beets/play.sh
 
 deezer:
-  source_weight: 0.0
+  data_source_mismatch_penalty: 0.1
 spotify: 
-  source_weight: 0.5
+  data_source_mismatch_penalty: 0.5
 lyrics:
   auto: no
+  sources: [lrclib, google, genius, tekstowo]
+  synced: yes
 fetchart:
   auto: no
+  cautious: yes
 embedart:
   auto: no
   remove_art_file: no
@@ -33,7 +37,7 @@ library: ~/.config/beets/musiclibrary.db
 import:
   group_albums: yes
   incremental: no
-  move: yes
+  move: no
   copy: no
   timid: yes
   autotag: no

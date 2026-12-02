@@ -1,0 +1,153 @@
+binds {
+    Ctrl+Alt+Delete hotkey-overlay-title="Task Manager" { spawn "dms" "ipc" "call" "processlist" "focusOrToggle"; }
+    Ctrl+XF86AudioLowerVolume allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "decrement" "3"; }
+    Ctrl+XF86AudioRaiseVolume allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "increment" "3"; }
+    Mod+A repeat=false hotkey-overlay-title="Control Center: Toggle" { spawn "dms" "ipc" "call" "control-center" "toggle"; }
+    Mod+Alt+L hotkey-overlay-title="Lock Screen" { spawn "dms" "ipc" "call" "lock" "lock"; }
+    Mod+C hotkey-overlay-title="Clipboard Manager" { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
+    Mod+J hotkey-overlay-title="Browse Wallpapers" { spawn "dms" "ipc" "call" "dash" "toggle" "wallpaper"; }
+    Mod+K hotkey-overlay-title="Notification Center" { spawn "dms" "ipc" "call" "notifications" "toggle"; }
+    Mod+L hotkey-overlay-title="Dashboard: Media" { spawn "dms" "ipc" "call" "dash" "open" "media"; }
+    Mod+Shift+A repeat=false hotkey-overlay-title="Dashboard: Toggle" { spawn "dms" "ipc" "call" "dash" "toggle" ""; }
+    Mod+Shift+D hotkey-overlay-title="Create window rule" { spawn "dms" "ipc" "call" "window-rules" "toggle"; }
+    Mod+Shift+Equal allow-when-locked=true hotkey-overlay-title="Volume Up (5%)" { spawn "dms" "ipc" "call" "audio" "increment" "5"; }
+    Mod+Shift+Minus allow-when-locked=true hotkey-overlay-title="Volume Down (5%)" { spawn "dms" "ipc" "call" "audio" "decrement" "5"; }
+    Mod+Shift+apostrophe allow-when-locked=true hotkey-overlay-title="Media: Play/Pause" { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    Mod+Shift+backspace allow-when-locked=true hotkey-overlay-title="Media: Play/Pause" { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    Mod+Shift+bracketleft allow-when-locked=true hotkey-overlay-title="Media: Previous Track" { spawn "dms" "ipc" "call" "mpris" "previous"; }
+    Mod+Shift+bracketright allow-when-locked=true hotkey-overlay-title="Media: Next Track" { spawn "dms" "ipc" "call" "mpris" "next"; }
+    Mod+Slash hotkey-overlay-title="Settings" { spawn "dms" "ipc" "call" "settings" "focusOrToggle"; }
+    Mod+W hotkey-overlay-title="Application Launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    Super+X hotkey-overlay-title="Power Menu: Toggle" { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
+    XF86AudioLowerVolume allow-when-locked=true hotkey-overlay-title="Volume Down (5%)" { spawn "dms" "ipc" "call" "audio" "decrement" "5"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "micmute"; }
+    XF86AudioMute allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "mute"; }
+    XF86AudioNext allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "next"; }
+    XF86AudioPause allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    XF86AudioPlay allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    XF86AudioPrev allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "previous"; }
+    XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume Up (5%)" { spawn "dms" "ipc" "call" "audio" "increment" "5"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "dms" "ipc" "call" "brightness" "decrement" "5" ""; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "dms" "ipc" "call" "brightness" "increment" "5" ""; }
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Ctrl+Down { move-column-to-workspace-down; }
+    Mod+Ctrl+P { move-column-to-workspace-down; }
+    Mod+Ctrl+Tab { move-workspace-to-monitor-next; }
+    Mod+Ctrl+U { move-column-to-workspace-up; }
+    Mod+Ctrl+Up { move-column-to-workspace-up; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Ctrl+WheelScrollUp cooldown-ms=150 { move-column-to-workspace-up; }
+    Mod+P { focus-workspace-up; }
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up { focus-workspace-up; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+    Mod+Shift+P { move-column-to-workspace-up; }
+    Mod+Shift+Page_Down { move-column-to-workspace-down; }
+    Mod+Shift+Page_Up { move-column-to-workspace-up; }
+    Mod+Shift+U { move-column-to-workspace-down; }
+    Mod+TouchpadScrollDown cooldown-ms=200 { focus-workspace-down; }
+    Mod+TouchpadScrollUp cooldown-ms=200 { focus-workspace-up; }
+    Mod+U { focus-workspace-down; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Alt+Print { screenshot-window; }
+    Alt+XF86Launch1 { screenshot-window; }
+    Mod+0 { reset-window-height; }
+    Mod+Comma { consume-or-expel-window-left; }
+    Mod+Ctrl+E { set-window-height "+5%"; }
+    Mod+Ctrl+End { move-column-to-last; }
+    Mod+Ctrl+Home { move-column-to-first; }
+    Mod+Ctrl+I { set-column-width "+5%"; }
+    Mod+Ctrl+Left { focus-monitor-left; }
+    Mod+Ctrl+M { center-visible-columns; }
+    Mod+Ctrl+N { set-column-width "-5%"; }
+    Mod+Ctrl+O { set-window-height "-5%"; }
+    Mod+Ctrl+Right { focus-monitor-right; }
+    Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
+    Mod+Ctrl+Shift+WheelScrollUp { move-column-left; }
+    Mod+Ctrl+T { expand-column-to-available-width; }
+    Mod+Ctrl+W { reset-window-height; }
+    Mod+Ctrl+WheelScrollLeft { move-column-left; }
+    Mod+Ctrl+WheelScrollRight { move-column-right; }
+    Mod+D { toggle-column-tabbed-display; }
+    Mod+Down { focus-window-down; }
+    Mod+E { focus-window-down; }
+    Mod+End { focus-column-last; }
+    Mod+F { swap-window-left; }
+    Mod+H { expand-column-to-available-width; }
+    Mod+Home { focus-column-first; }
+    Mod+I { focus-column-right; }
+    Mod+Left { focus-column-left; }
+    Mod+M { center-column; }
+    Mod+N { focus-column-left; }
+    Mod+O { focus-window-up; }
+    Mod+Period { consume-or-expel-window-right; }
+    Mod+Q repeat=false { close-window; }
+    Mod+R hotkey-overlay-title="Cycle Column Width" { switch-preset-column-width; }
+    Mod+Right { focus-column-right; }
+    Mod+S { switch-focus-between-floating-and-tiling; }
+    Mod+Shift+Ctrl+Down { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+E { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+I { move-column-to-monitor-right; }
+    Mod+Shift+Ctrl+Left { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+N { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+O { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+    Mod+Shift+Ctrl+Up { move-column-to-monitor-up; }
+    Mod+Shift+Down { move-window-down; }
+    Mod+Shift+E { move-window-down; }
+    Mod+Shift+I { move-column-right; }
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+N { move-column-left; }
+    Mod+Shift+O { move-window-up; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+S { toggle-window-floating; }
+    Mod+Shift+T { fullscreen-window; }
+    Mod+Shift+Tab { move-column-to-monitor-next; }
+    Mod+Shift+Up { move-window-up; }
+    Mod+Shift+W { switch-preset-window-height; }
+    Mod+Shift+WheelScrollDown { focus-column-right; }
+    Mod+Shift+WheelScrollUp { focus-column-left; }
+    Mod+T { maximize-column; }
+    Mod+Tab { focus-monitor-next; }
+    Mod+TouchpadScrollLeft cooldown-ms=200 { focus-column-left; }
+    Mod+TouchpadScrollRight cooldown-ms=200 { focus-column-right; }
+    Mod+Up { focus-window-up; }
+    Mod+WheelScrollLeft { focus-column-left; }
+    Mod+WheelScrollRight { focus-column-right; }
+    Mod+semicolon { swap-window-right; }
+    Mod+Shift+Semicolon { power-off-monitors; }
+    Ctrl+Print { screenshot-screen; }
+    Ctrl+XF86Launch1 { screenshot-screen; }
+    Print { screenshot; }
+    XF86Launch1 { screenshot; }
+    Mod+Shift+R { quit; }
+    Mod+Equal allow-when-locked=true { spawn "mpc" "volume" "+10"; }
+    Mod+Minus allow-when-locked=true { spawn "mpc" "volume" "-10"; }
+    Mod+Return hotkey-overlay-title="Open Terminal" { spawn "ghostty"; }
+    Mod+Shift+Z { spawn "sh" "-c" "systemctl suspend"; }
+    Mod+Z { spawn "loginctl" "lock-session"; }
+    Mod+apostrophe allow-when-locked=true { spawn "mpc" "toggle"; }
+    Mod+backspace allow-when-locked=true { spawn "mpc" "toggle"; }
+    Mod+bracketleft allow-when-locked=true { spawn "mpc" "prev"; }
+    Mod+bracketright allow-when-locked=true { spawn "mpc" "next"; }
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Space repeat=false { toggle-overview; }
+}

@@ -17,7 +17,7 @@
         "on-click-right": "fullscreen"
     },
     "niri/workspaces": {
-    "format": "{index}"
+    "format": "   {index}"
     },
 	"sway/window": {
     "max-length":40,
@@ -91,7 +91,7 @@
     },
     "tray": {
         "reverse-direction": true,
-        "icon-size": 13,
+        "icon-size": 14,
         "spacing": 3 
     },
     "clock": {
@@ -129,8 +129,8 @@
     "pulseaudio": {
         // "scroll-step": 1, // %, can be a float
         "format": "{volume}% {icon} {format_source}",
-        "format-bluetooth": "{volume}% {icon} {format_source}",
-        "format-bluetooth-muted": "{icon} {format_source}",
+        "format-bluetooth": "{volume}% {icon} {format_source}",
+        "format-bluetooth-muted": "{icon} {format_source}",
         "format-muted": "{volume}% 󰝟 {format_source}",
         "format-source": "󰍬",
         "format-source-muted": "󰍭",

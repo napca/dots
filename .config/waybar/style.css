@@ -54,6 +54,7 @@ window#waybar {
 #workspaces button:first-child {
     border-top-left-radius: 10px;
     border-bottom-left-radius: 10px;
+    padding-bottom:1px;
     border-bottom-style: none;
 }
 #workspaces button:only-child {
@@ -64,6 +65,7 @@ window#waybar {
 #taskbar button:last-child,
 #workspaces button:last-child {
     border-top-right-radius: 10px;
+    padding-bottom:1px;
     border-bottom-right-radius: 10px;
     border-bottom-style: none;
 }

@@ -29,7 +29,14 @@
     color: @text;
     all: unset;
     font-size: 10px;
-    font-family: "Fira Sans 10";
+    font-family:
+        Fira Sans,
+        Vazirmatn,
+        Font Awesome,
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
     transition: 200ms;
 }
 

@@ -29,4 +29,8 @@ export XDG_VIDEOS_DIR="$HOME/vid"
 export XDG_CURRENT_DESKTOP="gnome"
 export ANDROID_HOME=/opt/android-sdk
 export ANDROID_SDK_ROOT=/opt/android-sdk
-#export QT_QPA_PLATFORMTHEME=qt5ct
+export QT_QPA_PLATFORMTHEME=qt6ct
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/napca/.local/bin:$PATH"
