@@ -1,0 +1,61 @@
+// ============================================================================
+// Input Devices (Keyboard, Touchpad, Trackpoint, Mouse, Touch, Tablet)
+// ============================================================================
+
+input {
+    // Automatically warp the mouse cursor to the center of newly focused windows.
+    warp-mouse-to-focus
+
+    // Focus windows/columns under the cursor, scrolling at most 10% of the screen.
+    focus-follows-mouse max-scroll-amount="10%"
+
+    // Disable niri's default power-button sleep handling if managed by logind.
+    // disable-power-key-handling
+
+    keyboard {
+        xkb {
+            // Layouts & toggle options (see xkeyboard-config(7)).
+            layout "workman,ir,ru"
+            options "grp:alt_space_toggle,compose:ralt"
+        }
+
+        // Key repeat delay (ms) and rate (chars/sec).
+        // repeat-delay 600
+        // repeat-rate 25
+
+        // Track keyboard layout per-window ("window") or globally ("global").
+        track-layout "window"
+    }
+
+    touchpad {
+        // tap                  // Enable tap-to-click
+        dwt                     // Disable while typing
+        dwtp                    // Disable while trackpointing
+        // natural-scroll       // Invert scroll direction
+        accel-speed 0.4
+        accel-profile "adaptive"
+        // scroll-method "two-finger"
+        // tap-button-map "left-middle-right"
+    }
+
+    trackpoint {
+        accel-speed 0.07
+        accel-profile "adaptive"
+    }
+
+    mouse {
+        // natural-scroll
+        // accel-speed 0.2
+        // accel-profile "flat"
+    }
+
+    touch {
+        // Map touch digitizer input to a specific external monitor.
+        map-to-output "HDMI-A-1"
+    }
+
+    tablet {
+        // Map drawing tablet input to the built-in display.
+        map-to-output "eDP-1"
+    }
+}

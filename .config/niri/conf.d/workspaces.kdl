@@ -1,0 +1,92 @@
+// ============================================================================
+// Named Workspaces, Window Rules & Layer Rules
+// ============================================================================
+// Niri 25.11+ supports per-workspace `layout { ... }` overrides inside
+// `workspace "name" { ... }`.
+// Niri 26.04+ supports `background-effect { blur true; }` for compatible
+// layer-shell surfaces and windows.
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// Named Workspaces (anchored to primary display eDP-1)
+// ----------------------------------------------------------------------------
+workspace "term" {
+    open-on-output "eDP-1"
+}
+
+workspace "browser" {
+    open-on-output "eDP-1"
+}
+
+workspace "chat" {
+    open-on-output "eDP-1"
+}
+
+// ----------------------------------------------------------------------------
+// Global Window Rules
+// ----------------------------------------------------------------------------
+window-rule {
+    // Rounded corners for all windows; clip contents cleanly to window geometry.
+    geometry-corner-radius 12
+    clip-to-geometry true
+    draw-border-with-background false
+    background-effect{
+    blur true
+    xray false
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Application-Specific Window Rules
+// ----------------------------------------------------------------------------
+window-rule {
+    match app-id="kitty"
+    open-on-workspace "term"
+    open-fullscreen true
+}
+
+window-rule {
+    match app-id="org.qutebrowser.qutebrowser"
+    open-on-workspace "browser"
+    open-maximized true
+}
+
+window-rule {
+    match app-id="swayimg"
+    draw-border-with-background false
+}
+
+window-rule {
+    match app-id=r#"org\.telegram\.desktop|nheko|dino"#
+    open-on-workspace "chat"
+    default-column-width { proportion 0.25; }
+    // Hide chat windows during screen shares / screencasts.
+    block-out-from "screen-capture"
+}
+
+// Floating Picture-in-Picture windows anchored to the bottom-left corner.
+window-rule {
+    match title="^Picture-in-Picture$"
+    open-floating true
+    default-floating-position x=32 y=32 relative-to="bottom-left"
+}
+
+// Privacy example: hide sensitive apps from screencasts/screenshots.
+// window-rule {
+//     match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+//     block-out-from "screen-capture"
+// }
+
+// ----------------------------------------------------------------------------
+// Layer Rules (Wallpapers, Panels, Overlays)
+// ----------------------------------------------------------------------------
+// Keep swaybg wallpaper stationary behind workspaces and inside the overview.
+layer-rule {
+    match namespace="^wallpaper$"
+    place-within-backdrop true
+}
+
+// Native background blur (niri 26.04+).
+// Note: layer-shell blur applies to the entire surface bounding box, so it is
+// disabled for rofi, swaync, and swayosd (which have transparent outer areas
+// or rounded margins that would otherwise show a rectangular blur box).

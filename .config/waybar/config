@@ -1,153 +1,223 @@
 {
-    "layer": "top",
-    "spacing": 0,
-    "modules-left": ["sway/workspaces","niri/workspaces","hyprland/workspaces","sway/scratchpad", "mpd"],
-    "modules-center": ["sway/window", "niri/window"],
-    "modules-right": ["tray","backlight", "sway/language", "niri/language", "pulseaudio","battery", "clock", "custom/power"],
-    "custom/void-linux": {
-        "format": ""
-	},
-    "wlr/taskbar": {
-        // "all-outputs": true,
-        // "format": "{icon} {title} {short_state}",
-        "format": "{icon}",
-        "tooltip-format": "{title} | {app_id}",
-        "on-click": "activate",
-        "on-click-middle": "close",
-        "on-click-right": "fullscreen"
-    },
-    "niri/workspaces": {
-    "format": "   {index}"
-    },
-	"sway/window": {
-    "max-length":40,
-	},
-  "niri/language": {
-    "format": "{short} 󰌌"
+  "layer": "top",
+  "margin-top": 4,
+  "margin-left": 4,
+  "margin-right": 4,
+  "spacing": 4,
+
+  "modules-left": [
+    "custom/apps",
+    "niri/workspaces",
+    "sway/workspaces",
+    "group/music"
+  ],
+  "modules-center": [
+    "sway/window",
+    "niri/window"
+  ],
+  "modules-right": [
+    "tray",
+    "group/status",
+    "group/session"
+  ],
+
+  "group/status": {
+    "orientation": "horizontal",
+    "modules": [
+      "backlight",
+      "niri/language",
+      "sway/language",
+      "pulseaudio",
+      "battery"
+    ]
   },
+
+  "group/session": {
+    "orientation": "horizontal",
+    "modules": [
+      "clock",
+      "custom/power"
+    ]
+  },
+
+  "custom/apps": {
+    "format": "󰀻",
+    "tooltip": false,
+    "on-click": "rofitoggle -show drun -show-icons"
+  },
+
+  "sway/workspaces": {
+    "format": "{windows}",
+    "format-window-separator": " ",
+    "window-rewrite-default": "󰖯",
+    "window-rewrite": {
+      "class<org\\.kde\\.dolphin>": "󰉋",
+      "class<org\\.kde\\.konsole|kitty|foot|alacritty|ghostty|wezterm|com\\.mitchellh\\.ghostty|gnome-terminal|org\\.gnome\\.Console>": "󰆍",
+      "class<librewolf|firefox|chromium|google-chrome|brave|qutebrowser|microsoft-edge>": "󰈹",
+      "class<mpv|vlc|celluloid|totem>": "󰿎",
+      "class<org\\.telegram\\.desktop|com\\.ayugram\\.desktop|nheko|dino|signal>": "󰭹",
+      "class<throne>": "󰒃",
+      "class<code|vscode|cursor|antigravity|com\\.microsoft\\.VSCode|com\\.zarz\\.mornye|emacs|nvim>": "󰨞",
+      "class<thunar|nemo|nautilus|org\\.gnome\\.Nautilus|pcmanfm|ranger|vifm>": "󰉋",
+      "class<zathura|org\\.pwalter\\.zathura|evince|org\\.gnome\\.Evince|okular>": "󰈦",
+      "class<eog|org\\.gnome\\.Loupe|gwenview|imv|swayimg|feh>": "󰋩",
+      "class<spotify|Cantata|feishin|yesplaymusic|amberol|elisa>": "󰎆",
+      "class<discord|vesktop|legcord|element|slack>": "󰭹",
+      "class<steam|com\\.heroicgameslauncher\\.hgl|lutris|org\\.prismlauncher\\.PrismLauncher>": "󰊗",
+      "class<obs|com\\.obsproject\\.Studio>": "󰄀",
+      "class<gimp|org\\.gimp\\.GIMP|inkscape|org\\.inkscape\\.Inkscape|krita>": "󰋩",
+      "class<systemsettings|org\\.gnome\\.Settings|glass-settings6|blueman-manager|nm-connection-editor>": "󰒓",
+      "class<org\\.gnome\\.Calendar|org\\.gnome\\.clocks>": "󰃰",
+      "class<file-roller|org\\.kde\\.ark|xarchiver>": "󰈔",
+      "class<com\\.anthropic\\.Claude|chatgpt>": "󰚩",
+      "class<virt-manager|org\\.virt_manager\\.virt_manager|gnome-boxes>": "󰍹"
+    }
+  },
+  "niri/workspaces": {
+    "format": "{index}",
+    "workspace-taskbar": {
+      "enable": true,
+      "icon-size": 14
+    }
+  },
+
+  "niri/window": {
+    "max-length": 40
+  },
+
   "sway/language": {
     "format": "{short} 󰌌"
   },
-	"custom/wlsunset":{
-    "format": "󰈋",
-    "on-click-right": "bash ~/.config/waybar/scripts/sunONOFF",
-   	"on-scroll-up": "bash ~/.config/waybar/scripts/red_dec",
-   	"on-scroll-down": "bash ~/.config/waybar/scripts/red_inc",
+  "niri/language": {
+    "format": "{short} 󰌌"
   },
-  "custom/workspaces": {
-    "exec": "$HOME/.config/waybar/scripts/workspaces.nu \"$WAYBAR_OUTPUT_NAME\"",
-    },
-    "custom/window": {
-        "return-type": "json",
-        "max-length": 40,
-        "escape": true,
-        "exec": "$HOME/.config/waybar/scripts/window.nu",
-        "format": "<i>{}</i>"
-    },
-  "mpd": {
-    "format": "{stateIcon} {consumeIcon}{randomIcon}{repeatIcon}{singleIcon}{artist} - {title} ({elapsedTime:%M:%S}/{totalTime:%M:%S})",
-                "format-disconnected": "Disconnected",
-                "format-stopped": "{consumeIcon}{randomIcon}{repeatIcon}{singleIcon}Stopped",
-                "consume-icons": {
-                     "on": "󰮯 " // Icon shows only when "consume" is on
-                },
-                "random-icons": {
-                     "off": "<span color='#666666'>󰒝</span> ", // Icon grayed out when "random" is off
-                     "on": "󰒝 "
-                },
-                "repeat-icons": {
-                     "off": "<span color='#666666'>󰑖</span> ", // Icon grayed out when "random" is off
-                     "on": "󰑖 "
-                },
-                "single-icons": {
-                     "on": "󰑘 "
-                },
-                "state-icons": {
-                     "playing": "󰏤",
-                     "paused": "󰐊"
-                },
-                "tooltip-format": "MPD (connected)",
-                "tooltip-format-disconnected": "MPD (disconnected)",
-    "artist-len": 20,
-    "title-len": 20
-    },
-        "network": {
-        "format": "{icon}",
-	"format-wifi":	"{essid} {icon}",
-        "format-alt": "{ipaddr}/{cidr} {icon} ",                                                                                              
-        "format-alt-click": "click-right",                                                                                                   
-        "format-icons": {                                                                                                                    
-            "wifi": ["󰤯", "󰤟" ,"󰤢","󰤥","󰤨"],                                                                                                       
-            "ethernet": [""],                                                                                                               
-            "disconnected": ["󰲜"]                                                                                                            
-        },                                                                                                                                   
-	},
-    "sway/scratchpad": {
-        "format": "{icon} {count}",
-        "show-empty": false,
-        "format-icons": ["", ""],
-        "tooltip": true,
-        "tooltip-format": "{app}: {title}"
-    },
-    "tray": {
-        "reverse-direction": true,
-        "icon-size": 14,
-        "spacing": 3 
-    },
-    "clock": {
-        "tooltip-format": "{:%A %B %d %Y | %H:%M}",
-        //"format": "  {:%a %d %b  %I:%M %p}",	//12 hour format
-        "format": "{:%H:%M %a %d }",	//24 hour format
-        "format-alt": "  {:%d/%m/%Y  %H:%M:%S }",
-        //"timezones": [ "Kolkata" ],
-        //"max-length": 200
-        "interval": 1
-    },
-    "temperature": {
-        "critical-threshold": 80,
-        "format": "{temperatureC}°C {icon}",
-        "format-icons": [""]
-    },
-    "backlight": {
-         "device": "acpi_video0",
-        "format": "{percent}% {icon}",
-        "format-icons": ["", "", "", "", "", "", "", "", ""],
-        "on-scroll-up": "brightnessctl set +1%",
-        "on-scroll-down": "brightnessctl set 1%-"
-    },
-    "battery": {
-        "states": {
-            // "good": 95,
-            "warning": 30,
-            "critical": 15
-        },
-        "format": "{capacity}% {icon}",
-        "format-charging": "{capacity}% 󰂄",
-        "format-alt": "{time} {icon}",
-        "format-icons": ["󰂃","󰁻","󰁼","󰁽","󰁾","󰁿","󰂀","󰂁","󰂂","󰁹"]
-    },
-    "pulseaudio": {
-        // "scroll-step": 1, // %, can be a float
-        "format": "{volume}% {icon} {format_source}",
-        "format-bluetooth": "{volume}% {icon} {format_source}",
-        "format-bluetooth-muted": "{icon} {format_source}",
-        "format-muted": "{volume}% 󰝟 {format_source}",
-        "format-source": "󰍬",
-        "format-source-muted": "󰍭",
-        "format-icons": {
-            "headphone": "󰋋",
-            "hands-free": "󰋋",
-            "headset": "󰂯",
-            "phone": "",
-            "portable": "",
-            "car": "",
-            "default": ["󰕿","󰖀","󰕾"]
-        },
-        "on-click": "amixer set Capture toggle"
-    },
-    "custom/power": {
-        "format": "",
-	"on-click": "~/.config/rofi/powermenu.sh"
-	}
-}
 
+  "group/music": {
+    "orientation": "horizontal",
+    "modules": [
+      "custom/music-player",
+      "custom/music-prev",
+      "custom/music-play",
+      "custom/music-next",
+      "custom/music-shuffle",
+      "custom/music-repeat",
+      "mpris"
+    ]
+  },
+
+  "custom/music-player": {
+    "exec": "~/.config/waybar/scripts/music.sh player",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 8,
+    "on-click": "~/.config/waybar/scripts/music.sh action switch-next",
+    "on-click-right": "~/.config/waybar/scripts/music.sh action switch-prev"
+  },
+
+  "custom/music-prev": {
+    "exec": "~/.config/waybar/scripts/music.sh prev",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 8,
+    "on-click": "~/.config/waybar/scripts/music.sh action previous"
+  },
+
+  "custom/music-play": {
+    "exec": "~/.config/waybar/scripts/music.sh play",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 8,
+    "on-click": "~/.config/waybar/scripts/music.sh action play-pause"
+  },
+
+  "custom/music-next": {
+    "exec": "~/.config/waybar/scripts/music.sh next",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 8,
+    "on-click": "~/.config/waybar/scripts/music.sh action next"
+  },
+
+  "custom/music-shuffle": {
+    "exec": "~/.config/waybar/scripts/music.sh shuffle",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 8,
+    "on-click": "~/.config/waybar/scripts/music.sh action shuffle"
+  },
+
+  "custom/music-repeat": {
+    "exec": "~/.config/waybar/scripts/music.sh repeat",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 8,
+    "on-click": "~/.config/waybar/scripts/music.sh action repeat"
+  },
+
+  "mpris": {
+    "player": "playerctld",
+    "interval": 1,
+    "format": "{dynamic}",
+    "tooltip-format": "{player} ({status}): {dynamic}",
+    "dynamic-order": ["position", "length","title","artist"],
+    "artist-len": 30,
+    "title-len": 20,
+    "on-click": "~/.config/waybar/scripts/music.sh action focus"
+  },
+
+  "tray": {
+    "reverse-direction": true,
+    "icon-size": 14,
+    "spacing": 3
+  },
+
+  "backlight": {
+    "device": "acpi_video0",
+    "format": "{percent}% {icon}",
+    "format-icons": ["", "", "", "", "", "", "", "", ""],
+    "on-scroll-up": "brightnessctl set +1%",
+    "on-scroll-down": "brightnessctl set 1%-"
+  },
+
+  "pulseaudio": {
+    "format": "{volume}% {icon} {format_source}",
+    "format-bluetooth": "{volume}% {icon} {format_source}",
+    "format-bluetooth-muted": "{icon} {format_source}",
+    "format-muted": "{volume}% 󰝟 {format_source}",
+    "format-source": "󰍬",
+    "format-source-muted": "󰍭",
+    "format-icons": {
+      "headphone": "󰋋",
+      "hands-free": "󰋋",
+      "headset": "󰂯",
+      "phone": "",
+      "portable": "",
+      "car": "",
+      "default": ["󰕿", "󰖀", "󰕾"]
+    },
+    "on-click": "amixer set Capture toggle"
+  },
+
+  "battery": {
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "{capacity}% {icon}",
+    "format-charging": "{capacity}% 󰂄",
+    "format-alt": "{time} {icon}",
+    "format-icons": ["󰂃", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+  },
+
+  "clock": {
+    "tooltip-format": "{:%A %B %d %Y | %H:%M}",
+    "format": "{:%H:%M %a %d}",
+    "format-alt": "  {:%d/%m/%Y  %H:%M:%S}",
+    "interval": 1
+  },
+
+  "custom/power": {
+    "format": "",
+    "on-click": "~/.config/rofi/powermenu.sh"
+  }
+}

@@ -1,11 +1,9 @@
-#!/bin/sh
-playerctl pause
-dms ipc lock lock
-#for o in HDMI-A-2 DP-1 eDP-1
-#do
-#	grim -o "$o" "/tmp/$o.png"
-#	corrupter "/tmp/$o.png" "/tmp/$o.png" &
-#done
-#wait
+#!/usr/bin/env bash
+# Pause all media players & close notification center before locking
+playerctl -a pause 2>/dev/null || true
+mpc pause >/dev/null 2>&1 || true
+swaync-client -cp 2>/dev/null || true
 
-#gtklock --idle-hide --idle-timeout 10 -m dpms -m playerctl-module -m powerbar-module -T 4 --art-size 128 -H --show-labels -S -L '/home/napca/.config/sway/prelock.sh' --show-hidden -s ~/.config/gtklock/style.css
+# Trigger niri screen transition and launch gtklock if not already active
+niri msg action do-screen-transition
+pgrep -x gtklock >/dev/null || gtklock -d

@@ -1,0 +1,32 @@
+// ============================================================================
+// Outputs / Monitors
+// ============================================================================
+// Run `niri msg outputs` inside a running niri session to inspect output names,
+// supported modes, and logical coordinates.
+//
+// Niri 25.11+ also supports nesting a `layout { ... }` block inside any
+// `output "..." { ... }` to override gaps, column widths, or borders per display.
+// ============================================================================
+
+output "LVDS-1" {
+    // Per-output layout override (niri 25.11+): use full width on smaller display.
+    layout {
+        default-column-width { proportion 1.0; }
+    }
+}
+
+output "HDMI-A-1" {
+  mode "1920x1080@120.000"
+  scale 1.25
+}
+output "eDP-1" {
+    // off
+    scale 1.25
+    mode "1920x1080@60"
+
+    // Optional output settings:
+    // position x=0 y=0
+    // transform "normal"           // "normal", "90", "180", "270", "flipped", ...
+    // variable-refresh-rate        // Enable VRR/Adaptive Sync (add `on-demand=true` if desired)
+    // focus-at-startup
+}

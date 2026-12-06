@@ -1,0 +1,3 @@
+#!/bin/sh
+echo -1 | sudo tee /sys/module/usbcore/parameters/autosuspend
+echo '18d1:d00d:k' | sudo tee /sys/module/usbcore/parameters/quirks

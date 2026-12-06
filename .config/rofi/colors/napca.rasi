@@ -1,16 +1,13 @@
 /**
- *
- * Author : Aditya Shakya (adi1090x)
- * Github : @adi1090x
- * 
- * Colors
- **/
+ * Pastel Muted Adwaita Dark — Powermenu Color Palette
+ * Matches SwayNC, Waybar, SwayOSD, and Niri
+ */
 
 * {
-    background:     #202020FF;
-    background-alt: #303030FF;
-    foreground:     #FFFFFFFF;
-    selected:       #454757FF;
-    active:         #454757FF;
-    urgent:         #E06B74FF;
+    background:     #202020E0;
+    background-alt: #303030E0;
+    foreground:     #ECEAE6FF;
+    selected:       #4A6B94FF;
+    active:         #383838FF;
+    urgent:         #D47A7AFF;
 }

@@ -1,0 +1,136 @@
+// ============================================================================
+// Layout, Visual Styling, Overview, Recent Windows, Gestures & Animations
+// ============================================================================
+// Palette: Adwaita Dark (matching Waybar, SwayNC, SwayOSD, and Rofi)
+//   Base: #202020 | Card: #303030 | Backdrop: #1e1e1e
+//   Accent: #3584e4 / #62a0ea | Muted: #5e5c64 | Urgent: #f66151
+// ============================================================================
+
+layout {
+    // Keep compositor background transparent so layer-shell wallpapers show cleanly.
+    background-color "transparent"
+
+    // Logical pixel gaps between windows and columns.
+    gaps 5
+
+    // Outer padding around the tiled area (e.g. to leave space for panels).
+    struts {
+        // left 0
+        // right 0
+        // top 0
+        // bottom 0
+    }
+
+    // When to center the focused column: "never", "on-overflow", or "always".
+    center-focused-column "never"
+
+    // Default width of newly opened windows (empty `{}` lets apps decide).
+    default-column-width { proportion 0.5; }
+
+    // Widths cycled by `switch-preset-column-width` (Mod+R).
+    preset-column-widths {
+        proportion 0.25
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 0.75
+    }
+
+    // Active window focus ring (Darker Muted Adwaita Blue).
+    focus-ring {
+        width 1.5
+        active-color 95 130 173 210
+        inactive-color 80 80 80 0
+        urgent-color 212 122 122 220
+    }
+
+    // Always-visible window border (disabled in favor of focus-ring).
+    border {
+        off
+        width 2
+        active-color "#5f82ad"
+        inactive-color "#454442"
+        urgent-color "#d47a7a"
+    }
+
+    // Soft drop shadow behind windows.
+    shadow {
+        on
+        softness 24
+        spread 4
+        offset x=0 y=4
+        color "#00000088"
+    }
+
+    // Tabbed column indicator (Mod+D).
+    tab-indicator {
+        position "left"
+        place-within-column
+        hide-when-single-tab
+        width 5
+        gap 4
+        gaps-between-tabs 4
+        corner-radius 8
+        length total-proportion=0.4
+        active-color "#5f82ad"
+        inactive-color "#6e6c68"
+        urgent-color "#d47a7a"
+    }
+
+    // Visual hint shown where a dragged/moved window will be inserted.
+    insert-hint {
+        color "rgba(74, 107, 148, 0.35)"
+    }
+}
+
+// ----------------------------------------------------------------------------
+// Workspace Overview (niri 25.05+)
+// ----------------------------------------------------------------------------
+// Triggered via Mod+Escape or 4-finger touchpad swipe up.
+overview {
+    zoom 0.5
+    backdrop-color "#1e1e1e"
+    // workspace-shadow {
+    //     on
+    // }
+}
+
+// ----------------------------------------------------------------------------
+// Native Recent Windows / Alt-Tab Switcher (niri 25.11+)
+// ----------------------------------------------------------------------------
+// Styled to match the Pastel Muted Adwaita Dark theme.
+recent-windows {
+    open-delay-ms 150
+
+    highlight {
+        active-color "#4a6b94"
+        urgent-color "#d47a7a"
+        padding 24
+        corner-radius 16
+    }
+
+    previews {
+        max-height 480
+        max-scale 0.5
+    }
+}
+
+// ----------------------------------------------------------------------------
+// Gestures & Hot Corners
+// ----------------------------------------------------------------------------
+gestures {
+    // Disable top-left hot corner overview trigger if you prefer Mod+Escape.
+    hot-corners {
+        // off
+    }
+}
+
+// ----------------------------------------------------------------------------
+// Animations
+// ----------------------------------------------------------------------------
+animations {
+    // Instant workspace switching; all other transitions use niri defaults.
+    workspace-switch {
+        off
+    }
+}

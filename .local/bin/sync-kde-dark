@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+KDEGLOBALS="${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals"
+mkdir -p "$(dirname "$KDEGLOBALS")"
+touch "$KDEGLOBALS"
+
+apply_scheme() {
+  local val
+  val="$(gsettings get org.gnome.desktop.interface color-scheme)"
+
+  if [[ "$val" == "'prefer-dark'" ]]; then
+    kwriteconfig6 --file "$KDEGLOBALS" --group General --key ColorScheme "BreezeDark" 2>/dev/null || true
+  else
+    kwriteconfig6 --file "$KDEGLOBALS" --group General --key ColorScheme "BreezeLight" 2>/dev/null || true
+  fi
+}
+
+apply_scheme
+gsettings monitor org.gnome.desktop.interface color-scheme | while read -r _; do
+  apply_scheme
+done

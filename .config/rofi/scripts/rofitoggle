@@ -1,0 +1,8 @@
+#!/bin/sh
+# Toggle rofi: close it if running, otherwise start it with the given args.
+# Exits with rofi's status so callers can react to cancel/accept.
+if pgrep -x rofi >/dev/null 2>&1; then
+    pkill -x rofi
+    exit 0
+fi
+exec rofi "$@"

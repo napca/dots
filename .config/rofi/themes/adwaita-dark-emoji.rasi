@@ -1,0 +1,110 @@
+/**
+ * Pastel Muted Adwaita Dark — Rofi Emoji Picker Theme
+ * Matches SwayNC, Waybar, SwayOSD, and Niri
+ */
+
+* {
+    base:           rgba(32, 32, 32, 0.30);
+    item:           rgba(48, 48, 48, 0.25);
+    border-col:     rgba(255, 255, 255, 0.11);
+    active-bg:      rgba(74, 107, 148, 0.45);
+    active-border:  #5f82ad;
+
+    fg:             #eceae6;
+    subtext:        #c8c6c2;
+    muted:          #8e8c88;
+    accent:         #5f82ad;
+
+    background-color: transparent;
+    text-color:       @fg;
+    highlight:        bold #7c9cc4;
+}
+
+window {
+    location:         center;
+    anchor:           center;
+    width:            75%;
+    dynamic:          true;
+    background-color: transparent;
+    children:         [ mainbox ];
+    border-radius:    20px;
+}
+
+mainbox {
+    spacing:          8px;
+    dynamic:          true;
+    children:         [ inputbar, listview ];
+    background-color: transparent;
+}
+
+inputbar {
+    padding:          14px 18px;
+    spacing:          10px;
+    background-color: @base;
+    border:           1.5px solid;
+    border-color:     @border-col;
+    border-radius:    20px;
+    text-color:       @fg;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    text-color:       @accent;
+    font:             "CommitMono Nerd Font 12";
+    padding:          0px 6px 0px 2px;
+}
+
+entry {
+    text-color:       @fg;
+    placeholder:      "Search emoji...";
+    placeholder-color: @muted;
+}
+
+listview {
+    layout:           vertical;
+    padding:          10px;
+    spacing:          4px;
+    background-color: @base;
+    border:           1.5px solid;
+    border-color:     @border-col;
+    border-radius:    20px;
+    dynamic:          true;
+    cycle:            true;
+    columns:          6;
+    lines:            8;
+    fixed-columns:    false;
+}
+
+element {
+    padding:          6px 8px;
+    margin:           2px;
+    border-radius:    14px;
+    border:           1.5px solid;
+    border-color:     transparent;
+    background-color: @item;
+    text-color:       @subtext;
+    orientation:      horizontal;
+}
+
+element.selected.normal {
+    background-color: @active-bg;
+    border-color:     @active-border;
+    text-color:       @fg;
+}
+
+element.alternate.normal {
+    background-color: @item;
+}
+
+element-icon {
+    size:             24px;
+    margin:           0px 8px 0px 0px;
+    vertical-align:   0.5;
+    background-color: transparent;
+}
+
+element-text {
+    background-color: transparent;
+    text-color:       inherit;
+    vertical-align:   0.5;
+}

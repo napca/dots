@@ -3,9 +3,9 @@
 swaync &
 (
     sleep 0.6
-    GTK_THEME=adw-gtk3-dark waybar
+    waybar
 ) &
-sleep 0.8
+sleep 1.2
 kdeconnect-indicator &
 nm-applet &
 blueman-applet &
@@ -23,19 +23,16 @@ sleep 1
     mpc repeat
     mpc shuffle
     mpd-mpris
+    # mpDris2
 ) &
+playerctld daemon &
 #sleep 0.4;(nekoray &
 #firefox &
 #QT_QPA_PLATFORMTHEME=gtk3 telegram-desktop) &
-gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3' &
 gsettings set org.gnome.desktop.interface icon-theme 'Papirus' &
 gsettings set org.gnome.desktop.interface cursor-theme 'elementary' &
 import-gsettings &
 /lib/kdeconnectd &
-GTK_THEME=adw-gtk3-dark swayosd-server --top-margin=0.05 &
-swayidle -w \
-    timeout 1200 'pgrep -x swaylock || ~/.config/sway/lock.sh &' \
-    timeout 1210 'if pgrep -x swaylock; then swaymsg "output * power off"; fi' \
-    resume 'swaymsg "output * power on"' \
-    before-sleep 'niri msg action do-screen-transition & ~/.config/sway/lock.sh ; sleep 0.9' \
-    lock 'niri msg action do-screen-transition; ~/.config/sway/lock.sh ' &
+swayosd-server --top-margin=0.05 &
+command -v cliphist >/dev/null && wl-paste --watch cliphist store &
+hypridle &

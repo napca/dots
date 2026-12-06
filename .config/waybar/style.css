@@ -1,252 +1,412 @@
+/* ============================================================================
+ * Waybar — Pastel Muted Adwaita Dark Theme
+ * Matches SwayNC, SwayOSD, Rofi, and Niri
+ * ============================================================================ */
+
 * {
-    font-family: Fira Sans;
-    font-size: 10px;
-    color: #ffffff;
+  font-family: "Fira Sans";
+  font-size: 10.5px;
+  color: #eceae6;
+  min-height: 0;
 }
 
 window#waybar {
-    background-color: transparent;
-
+  background-color: transparent;
+  border: none;
+    box-shadow: none;
 }
 
-
-
-
-
-
-#taskbar button,
-#workspaces button {
-    padding: 0px;
-    margin: 2px 1px;
-    color: red;
-    border-radius: 2px;
-    background-color: #2a2a2a;
-}
-
-#taskbar button,
-#workspaces button.current_output {
-    background-color: #363636;
-}
-
-#taskbar button:hover,
-#workspaces button:hover {
-    background: #606060;
-}
-
-#taskbar button.active,
-#workspaces button.active,
-#workspaces button.focused {
-    background-color: #414A63;
-}
-
-
-#taskbar button.urgent,
-#workspaces button.urgent * {
-  color: #fcee92;
-}
-
-#taskbar button.empty,
-#workspaces button.empty {
-    color: #000000;
-}
-
-#taskbar button:first-child,
-#workspaces button:first-child {
-    border-top-left-radius: 10px;
-    border-bottom-left-radius: 10px;
-    padding-bottom:1px;
-    border-bottom-style: none;
-}
-#workspaces button:only-child {
-  border-radius: 10px;
-}
-
-
-#taskbar button:last-child,
-#workspaces button:last-child {
-    border-top-right-radius: 10px;
-    padding-bottom:1px;
-    border-bottom-right-radius: 10px;
-    border-bottom-style: none;
-}
-
-
-
-#taskbar {
-    margin-right: 2px;
-}
-
-#custom-power,
-#battery,
-#memory,
-#temperature,
-#backlight,
-#network,
-#pulseaudio,
-#clock,
+/* Shared outer pill containers */
+#custom-apps,
+#workspaces,
+#music,
+.modules-center,
 #tray,
-#mpd,
+#status,
+#session {
+  background-color: rgba(32, 32, 32, 0.15);
+  border: 1.5px solid rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  padding: 4px 3px;
+}
+
+#custom-apps {
+  font-family: "CommitMono Nerd Font";
+  font-size: 13px;
+  color: #7c9cc4;
+  padding: 1px 8px;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+#custom-apps:hover,
+eventbox:hover > #custom-apps {
+  background-color: rgba(74, 107, 148, 0.75);
+  border-color: rgba(124, 156, 196, 0.75);
+  color: #eceae6;
+}
+
+/* Shared inner button/module pills */
+#workspaces > button,
+#window,
+#custom-music-player,
+#custom-music-prev,
+#custom-music-play,
+#custom-music-next,
+#custom-music-shuffle,
+#custom-music-repeat,
+#mpris,
+#tray > widget,
 #backlight,
-#custom-wlsunset,
-#language {
-    padding: 0px 3px;
-    margin: 2px 2px;
-    margin-bottom: 2px;
-    border-radius: 2px;
-    background-color: #363636;
-}
-
-
-
-#battery,
-#custom-power {
-    margin-right: 0px;
-    border-radius: 2px 10px 10px 2px;
-    margin-left: 2px;
-    padding-right: 5px;
-}
-
-#custom-power {
-    color: #ff9090;
-}
-
-
-#mpd {
-    border-radius: 10px;
-    padding: 0px 5px;
-}
-
-#tray {
-    border-radius: 10px;
-    padding: 0px 4px;
-    margin-left: 4px;
-}
-
-
-#network {
-    padding-left: 2px;
-    padding-right: 3px;
-}
-
-
-
-#custom-void-linux {
-    padding: 1px 0px;
-    color: #a6e3a1;
-}
-
-#temperature {
-    color: #eba0ac;
-}
-
-
-
-
-
-#scratchpad {
-    background: rgba(69, 71, 90, 0);
-}
-
-#scratchpad.empty {
-    background-color: transparent;
-}
-
-.modules-left {
-    padding-left: 2px;
-    padding-right: 0px;
-}
-
-.modules-right {
-    padding-right: 2px;
-}
-
-.modules-center {
-  background-color: #363636;
-    border-radius: 10px;
-    margin: 2px 0px;
-    padding: 0px 5px;
-}
-#window {
-    background-color: transparent;
-    margin: 2px 0px;
-}
-
-window#waybar.empty .modules-center {
-    background-color: transparent;
-}
-
-/* #battery { */
-/*     border-bottom: 1px solid #bbff97; */
-/* } */
+#language,
 #pulseaudio,
-#backlight,
-#custom-wlsunset,
 #battery,
-#custom-power,
-#language {
-    font-family: CommitMono Nerd Font;
-    margin-left: 2px;
+#clock,
+#custom-power {
+  padding: 1px 6px;
+  margin: 0px 1px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
-#battery {
-    background-color: #343834;
-    color: #D8FFCC;
-    padding-right: 6px;
+/* Center window title */
+window#waybar.empty .modules-center {
+  background-color: transparent;
+  border-color: transparent;
 }
 
-#language {
-    background-color: #373438;
-    color: #F1CCFF;
-    padding-right: 6px;
+#window {
+  color: #c8c6c2;
+  font-weight: 500;
+  padding: 1px 8px;
 }
 
-#custom-wlsunset {
-    background-color: #434334;
-    color: #FFFDCC;
+/* Workspaces & app icons */
+#workspaces > button {
+  padding: 1px 4px;
+  background-color: transparent;
+  color: #8e8c88;
+  margin: 0px 3px;
+}
+
+#workspaces > button.current_output {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+#workspaces > button:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #eceae6;
+}
+
+#workspaces > button.active,
+#workspaces > button.focused {
+  background-color: rgba(74, 107, 148, 0.30);
+  border-color: rgba(95, 130, 173, 0.50);
+  color: #eceae6;
+  font-weight: bold;
+}
+
+#workspaces > button.empty {
+  color: #6e6c68;
+}
+
+@keyframes urgent-pulse {
+  0% {
+    background-color: rgba(212, 122, 122, 0.22);
+    border-color: rgba(212, 122, 122, 0.45);
+  }
+  50% {
+    background-color: rgba(212, 122, 122, 0.34);
+    border-color: rgba(216, 192, 120, 0.70);
+  }
+  100% {
+    background-color: rgba(212, 122, 122, 0.22);
+    border-color: rgba(212, 122, 122, 0.45);
+  }
+}
+
+#workspaces > button.urgent {
+  background-color: rgba(212, 122, 122, 0.24);
+  border-color: rgba(212, 122, 122, 0.55);
+  animation: urgent-pulse 1.5s ease-in-out infinite;
+}
+
+#workspaces > button.urgent * {
+  color: #d8c078;
+}
+
+#workspaces button .niri-taskbar-btn {
+  padding: 0px 0px;
+  margin: 1px;
+  border-radius: 6px;
+  background-color: transparent;
+  transition: background-color 150ms ease;
+}
+
+#workspaces button .niri-taskbar-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+#workspaces button .niri-taskbar-btn.focused {
+  background-color: rgba(74, 107, 148, 0.34);
+}
+
+#workspaces button .niri-taskbar-btn.urgent {
+  background-color: rgba(212, 122, 122, 0.30);
+  border-bottom: 2px solid #d47a7a;
+}
+
+/* Music group (MPRIS + controls) */
+#custom-music-player,
+#custom-music-prev,
+#custom-music-play,
+#custom-music-next,
+#custom-music-shuffle,
+#custom-music-repeat {
+  font-family: "CommitMono Nerd Font";
+  font-size: 12px;
+  padding: 0px 4px;
+  color: #c8c6c2;
+}
+
+#custom-music-play {
+  font-size: 13px;
+  color: #eceae6;
+}
+
+#custom-music-player:hover,
+#custom-music-prev:hover,
+#custom-music-play:hover,
+#custom-music-next:hover,
+#custom-music-shuffle:hover,
+#custom-music-repeat:hover,
+#mpris:hover,
+eventbox:hover > #custom-music-player,
+eventbox:hover > #custom-music-prev,
+eventbox:hover > #custom-music-play,
+eventbox:hover > #custom-music-next,
+eventbox:hover > #custom-music-shuffle,
+eventbox:hover > #custom-music-repeat,
+eventbox:hover > #mpris {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #eceae6;
+}
+
+#custom-music-player.multiple {
+  color: #b38ec4;
+}
+
+#custom-music-player.multiple:hover,
+eventbox:hover > #custom-music-player.multiple {
+  background-color: rgba(179, 142, 196, 0.24);
+  border-color: rgba(179, 142, 196, 0.48);
+  color: #eceae6;
+}
+
+#custom-music-play.playing {
+  color: #7ec49b;
+  background-color: rgba(126, 196, 155, 0.14);
+  border-color: rgba(126, 196, 155, 0.28);
+}
+
+#custom-music-play.playing:hover,
+eventbox:hover > #custom-music-play.playing {
+  background-color: rgba(126, 196, 155, 0.28);
+  border-color: rgba(126, 196, 155, 0.52);
+  color: #eceae6;
+}
+
+#custom-music-shuffle.on,
+#custom-music-repeat.playlist,
+#custom-music-repeat.track {
+  color: #7c9cc4;
+  background-color: rgba(74, 107, 148, 0.26);
+  border-color: rgba(95, 130, 173, 0.45);
+}
+
+#custom-music-shuffle.on:hover,
+#custom-music-repeat.playlist:hover,
+#custom-music-repeat.track:hover,
+eventbox:hover > #custom-music-shuffle.on,
+eventbox:hover > #custom-music-repeat.playlist,
+eventbox:hover > #custom-music-repeat.track {
+  background-color: rgba(74, 107, 148, 0.42);
+  border-color: rgba(124, 156, 196, 0.65);
+  color: #eceae6;
+}
+
+#custom-music-shuffle.off,
+#custom-music-repeat.none {
+  color: #6e6c68;
+}
+
+#mpris {
+  padding: 1px 6px;
+  color: #c8c6c2;
+}
+
+/* Tray & dropdown menu */
+#tray > widget {
+  padding: 0px 3px;
+  background-color: transparent;
+}
+
+#tray > widget:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+#tray > .needs-attention {
+  background-color: rgba(212, 122, 122, 0.24);
+  border-color: rgba(212, 122, 122, 0.45);
+}
+
+#tray menu {
+  background-color: rgba(28, 28, 28, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+#tray menu menuitem {
+  font-family: "Fira Sans";
+  font-size: 12px;
+  font-weight: 500;
+  color: #eceae6;
+  padding: 6px 12px;
+  margin: 1px 0px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+#tray menu menuitem:hover {
+  background-color: rgba(74, 107, 148, 0.30);
+  border-color: rgba(95, 130, 173, 0.45);
+  color: #eceae6;
+}
+
+#tray menu menuitem:disabled,
+#tray menu menuitem:disabled label {
+  color: #6e6c68;
+}
+
+#tray menu menuitem:disabled:hover {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+#tray menu menuitem image {
+  margin-right: 8px;
+}
+
+#tray menu menuitem accelerator {
+  color: #8e8c88;
+  font-size: 11px;
+  margin-left: 14px;
+}
+
+#tray menu menuitem arrow {
+  color: #8e8c88;
+  min-width: 12px;
+  min-height: 12px;
+  margin-left: 8px;
+}
+
+#tray menu menuitem check,
+#tray menu menuitem radio {
+  min-width: 14px;
+  min-height: 14px;
+  margin-right: 8px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  color: #eceae6;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+#tray menu menuitem check {
+  border-radius: 5px;
+}
+
+#tray menu menuitem radio {
+  border-radius: 99px;
+}
+
+#tray menu menuitem check:checked,
+#tray menu menuitem radio:checked {
+  background-color: rgba(74, 107, 148, 0.75);
+  border-color: #5f82ad;
+  color: #eceae6;
+}
+
+#tray menu separator {
+  min-height: 1px;
+  margin: 5px 8px;
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* System status pill group */
+#backlight,
+#language,
+#pulseaudio,
+#battery,
+#custom-power {
+  font-family: "CommitMono Nerd Font";
 }
 
 #backlight {
-    background-color: #383634;
-    color: #FFE3CC;
-    padding-right: 5px;
+  color: #d8c078;
+}
+
+#language {
+  color: #b38ec4;
 }
 
 #pulseaudio {
-    background-color: #343837;
-    color: #CCF9FF;
-    padding-right: 5px;
+  color: #7c9cc4;
 }
 
+#battery {
+  color: #7ec49b;
+}
+
+#battery.warning {
+  color: #d8c078;
+  background-color: rgba(216, 192, 120, 0.14);
+}
+
+#battery.critical {
+  color: #d47a7a;
+  background-color: rgba(212, 122, 122, 0.20);
+  border-color: rgba(212, 122, 122, 0.45);
+}
+
+#backlight:hover,
+#language:hover,
+#pulseaudio:hover,
+#battery:hover,
+#clock:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Clock & power pill */
 #clock {
-    padding-right: 1px;
+  font-family: "Fira Sans";
+  font-weight: 500;
+  color: #eceae6;
+  padding: 1px 6px;
 }
 
 #custom-power {
-    padding-right: 7px;
+  color: #d47a7a;
+  padding: 0px 5px;
 }
 
-#backlight,
-#clock {
-    border-radius: 10px 2px 2px 10px;
-    padding-left: 5px;
-    margin-left: 2px;
+#custom-power:hover,
+eventbox:hover > #custom-power {
+  background-color: rgba(212, 122, 122, 0.32);
+  border-color: rgba(212, 122, 122, 0.65);
+  color: #eceae6;
 }
-#backlight, #clock, #mpd {
-  margin-left: 3px;
-}
-
-/* #language { */
-/*     border-bottom: 1px solid #AA97FF; */
-/* } */
-
-/* #custom-wlsunset { */
-/*     border-bottom: 1px solid #FFB797; */
-/* } */
-
-/* #backlight { */
-/*     border-bottom: 1px solid #FFED97; */
-/* } */
-
-/* #pulseaudio { */
-/*     border-bottom: 1px solid #97FFDE; */
-/* } */

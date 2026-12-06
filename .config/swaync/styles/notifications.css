@@ -47,7 +47,8 @@
 }
 
 .floating-notifications.background .notification-row .notification-background {
-    background: alpha(#202020, 0.99);
+    /* Fully opaque so nothing behind the popup bleeds through. */
+    background: #202020;
     border-radius: 20px;
     border: 2px solid @surface;
     margin: 0;

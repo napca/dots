@@ -1,12 +1,16 @@
-#!/bin/sh
-playerctl pause
-swaync-client -cp
-#for o in HDMI-A-2 DP-1 eDP-1
-#do
-#	grim -o "$o" "/tmp/$o.png"
-#	corrupter "/tmp/$o.png" "/tmp/$o.png" &
-#done
-#wait
+#!/usr/bin/env bash
+# ============================================================================
+# Sway Screen Lock Script (aligned with ~/.config/niri/lock.sh)
+# ============================================================================
 
-#gtklock --idle-hide --idle-timeout 10 -m dpms -m playerctl-module -m powerbar-module -T 4 --art-size 128 -H --show-labels -S -L '/home/napca/.config/sway/prelock.sh' --show-hidden -s ~/.config/gtklock/style.css
-pgrep -x swaylock || swaylock -k -c 101010
+# Pause all media players & close notification center before locking
+playerctl -a pause 2>/dev/null || true
+mpc pause >/dev/null 2>&1 || true
+swaync-client -cp 2>/dev/null || true
+
+# Launch gtklock if available, otherwise fall back to swaylock
+if command -v gtklock >/dev/null 2>&1; then
+    pgrep -x gtklock >/dev/null || gtklock -d
+else
+    pgrep -x swaylock >/dev/null || swaylock -k -c 101010
+fi

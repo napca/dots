@@ -1,0 +1,71 @@
+/* ============================================================================
+ * SwayOSD — Pastel Muted Adwaita Dark Theme
+ * Matches SwayNC, Waybar, Rofi, and Niri
+ * ============================================================================ */
+
+@define-color base rgba(32, 32, 32, 0.88);
+@define-color border rgba(255, 255, 255, 0.11);
+@define-color trough rgba(255, 255, 255, 0.10);
+@define-color text #eceae6;
+@define-color accent #4a6b94;
+@define-color accent-light #5f82ad;
+@define-color red #d47a7a;
+
+window#osd {
+  border-radius: 20px;
+  border: 1.5px solid @border;
+  background: @base;
+}
+
+window#osd #container {
+  margin: 12px 18px;
+}
+
+window#osd image {
+  color: @accent-light;
+}
+
+window#osd label {
+  font-family: "Fira Sans", "CommitMono Nerd Font", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: @text;
+}
+
+window#osd progressbar:disabled,
+window#osd image:disabled {
+  opacity: 0.45;
+  color: @red;
+}
+
+window#osd progressbar,
+window#osd segmentedprogress {
+  min-height: 7px;
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+}
+
+window#osd trough,
+window#osd segment {
+  min-height: inherit;
+  border-radius: 999px;
+  border: none;
+  background: @trough;
+}
+
+window#osd progress,
+window#osd segment.active {
+  min-height: inherit;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(90deg, @accent, @accent-light);
+}
+
+window#osd segment {
+  margin-left: 6px;
+}
+
+window#osd segment:first-child {
+  margin-left: 0;
+}

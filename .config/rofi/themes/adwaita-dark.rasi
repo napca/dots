@@ -1,0 +1,146 @@
+/**
+ * Pastel Muted Adwaita Dark — Rofi Launcher Theme
+ * Matches SwayNC, Waybar, SwayOSD, and Niri
+ */
+
+* {
+    base:           rgba(32, 32, 32, 0.30);
+    item:           rgba(48, 48, 48, 0.25);
+    border-col:     rgba(255, 255, 255, 0.11);
+    active-bg:      rgba(74, 107, 148, 0.45);
+    active-border:  #5f82ad;
+    urgent-bg:      rgba(212, 122, 122, 0.22);
+
+    fg:             #eceae6;
+    subtext:        #c8c6c2;
+    muted:          #8e8c88;
+    accent:         #5f82ad;
+    red:            #d47a7a;
+
+    background-color: transparent;
+    text-color:       @fg;
+    highlight:        bold #7c9cc4;
+}
+
+window {
+    location:         center;
+    anchor:           center;
+    width:            70%;
+    dynamic:          true;
+    background-color: transparent;
+    children:         [ mainbox ];
+    border-radius:    20px;
+}
+
+mainbox {
+    spacing:          8px;
+    dynamic:          true;
+    children:         [ inputbar, message, listview ];
+    background-color: transparent;
+}
+
+inputbar {
+    padding:          14px 18px;
+    spacing:          10px;
+    background-color: @base;
+    border:           1.5px solid;
+    border-color:     @border-col;
+    border-radius:    20px;
+    text-color:       @fg;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    text-color:       @accent;
+    font:             "CommitMono Nerd Font 12";
+    padding:          0px 6px 0px 2px;
+}
+
+entry {
+    text-color:       @fg;
+    placeholder:      "Search...";
+    placeholder-color: @muted;
+}
+
+message {
+    padding:          10px 16px;
+    background-color: @base;
+    border:           1.5px solid;
+    border-color:     @border-col;
+    border-radius:    16px;
+    text-color:       @subtext;
+}
+
+listview {
+    layout:           vertical;
+    padding:          10px;
+    spacing:          4px;
+    background-color: @base;
+    border:           1.5px solid;
+    border-color:     @border-col;
+    border-radius:    20px;
+    dynamic:          true;
+    cycle:            true;
+    columns:          9;
+    lines:            7;
+    fixed-columns:    false;
+}
+
+element {
+    padding:          8px 6px;
+    margin:           3px;
+    border-radius:    14px;
+    border:           1.5px solid;
+    border-color:     transparent;
+    background-color: @item;
+    text-color:       @subtext;
+    orientation:      vertical;
+}
+
+element.normal.active {
+    background-color: @active-bg;
+    border-color:     @active-border;
+    text-color:       @fg;
+}
+
+element.normal.urgent {
+    background-color: @urgent-bg;
+    text-color:       @red;
+}
+
+element.selected.normal {
+    background-color: @active-bg;
+    border-color:     @active-border;
+    text-color:       @fg;
+}
+
+element.selected.active {
+    background-color: @active-bg;
+    border-color:     @accent;
+    text-color:       @fg;
+}
+
+element.selected.urgent {
+    background-color: @urgent-bg;
+    border-color:     @red;
+    text-color:       @fg;
+}
+
+element.alternate.normal {
+    background-color: @item;
+}
+
+element-icon {
+    size:             48px;
+    padding:          4px 0px 2px 0px;
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+    background-color: transparent;
+}
+
+element-text {
+    background-color: transparent;
+    text-color:       inherit;
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+}

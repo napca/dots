@@ -1,0 +1,21 @@
+[server]
+# Vertical position on screen (matches autostart.sh --top-margin=0.05)
+top_margin = 0.05
+
+# Volume & brightness limits
+max_volume = 150
+min_brightness = 5
+
+# Show percentage label on the right of the OSD bar
+show_percentage = true
+
+# Media OSD format
+playerctl_format = "{artist} - {title}"
+
+# Automatically show OSD on hardware keyboard backlight changes
+keyboard_backlight = true
+
+# OSD display duration in ms
+duration = 1200
+
+[client]

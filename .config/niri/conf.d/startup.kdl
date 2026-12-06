@@ -1,0 +1,21 @@
+// ============================================================================
+// Startup Applications & Daemons
+// ============================================================================
+// `spawn-at-startup` runs a command with arguments directly (no shell).
+// `spawn-sh-at-startup` (niri 25.05+) runs a command string via `sh -c`.
+// ============================================================================
+
+// Terminal + tmux session on workspace "term"
+spawn-at-startup "konsole" "-e" "starttmux"
+
+
+// XWayland bridge (Note: niri 25.08+ can auto-start xwayland-satellite on
+// demand when unset, or you can keep an explicit instance on :0 as below).
+spawn-at-startup "xwayland-satellite" ":0"
+
+// Per-output wallpapers (matched by `layer-rule { match namespace="^wallpaper$" }`)
+spawn-at-startup "swaybg" "-i" "/home/napca/.config/niri/wall.jpg" "-m" "fill"
+spawn-at-startup "swaybg" "-o" "LVDS-1" "-i" "/home/napca/.config/sway/wall4.jpg" "-m" "fill"
+
+// Session daemons (waybar, swaync, swayosd-server, swayidle, applets, mpd)
+spawn-at-startup "/home/napca/.config/niri/autostart.sh"
