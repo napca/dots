@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Launch (or import the environment for) a Sway session.
+
+GDM's system-owned /usr/local/bin/sway-custom wrapper starts sway without
+loading the user's shell profile or ~/.config/environment.d. This wrapper
+loads environment.d safely (KEY=VALUE, no shell evaluation) and sets the
+Wayland defaults from sway-custom before starting sway.
+
+Usage:
+  sway-session                launch sway
+  sway-session --import       import environment.d + session keys into
+                              systemd and the D-Bus activation environment
+  sway-session [sway args]    pass arguments through to sway
+"""
+
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+VAR_RE = re.compile(
+    r"\$(?:\$|(\w+)|\{(\w+)(?:(:-|:\+)([^}]*))?\})"
+)
+
+
+def expand(value, env):
+    """Expand $VAR, ${VAR}, ${VAR:-default}, ${VAR:+alt} and $$."""
+    out = []
+    pos = 0
+    while True:
+        match = VAR_RE.search(value, pos)
+        if not match:
+            out.append(value[pos:])
+            return "".join(out)
+        out.append(value[pos:match.start()])
+        if match.group(0) == "$$":
+            out.append("$")
+        else:
+            name = match.group(1) or match.group(2)
+            op = match.group(3)
+            arg = match.group(4) or ""
+            current = env.get(name)
+            if op == ":-":
+                out.append(current if current else expand(arg, env))
+            elif op == ":+":
+                out.append(expand(arg, env) if current else "")
+            else:
+                out.append(current or "")
+        pos = match.end()
+
+
+def unquote(value):
+    """Remove environment.d quoting and backslash escapes."""
+    out = []
+    quote = None
+    index = 0
+    while index < len(value):
+        char = value[index]
+        if char == "\\" and quote != "'" and index + 1 < len(value):
+            out.append(value[index + 1])
+            index += 2
+            continue
+        if quote is not None:
+            if char == quote:
+                quote = None
+            else:
+                out.append(char)
+        elif char in "\"'":
+            quote = char
+        else:
+            out.append(char)
+        index += 1
+    return "".join(out)
+
+
+def parse_environment_d():
+    """Load ~/.config/environment.d/*.conf and return the changed env."""
+    env_dir = os.path.join(
+        os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config"),
+        "environment.d",
+    )
+    loaded = {}
+    for path in sorted(glob.glob(os.path.join(env_dir, "*.conf"))):
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                lines = handle.readlines()
+        except OSError:
+            continue
+        for raw in lines:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+                continue
+            value = value.strip()
+            expanded = expand(unquote(value), {**os.environ, **loaded})
+            loaded[key] = expanded
+    return loaded
+
+
+def session_environment():
+    loaded = parse_environment_d()
+    env = {**os.environ, **loaded}
+
+    # Wayland defaults from /usr/local/bin/sway-custom. setdefault keeps
+    # user-provided environment.d values where they exist.
+    defaults = {
+        "MOZ_ENABLE_WAYLAND": "1",
+        "BEMENU_BACKEND": "wayland",
+        "CLUTTER_BACKEND": "wayland",
+        "ECORE_EVAS_ENGINE": "wayland_egl",
+        "ELM_ENGINE": "wayland_egl",
+        "QT_QPA_PLATFORM": "wayland-egl",
+        "QT_WAYLAND_DISABLE_WINDOWDECORATION": "1",
+        "SAL_USE_VCLPLUGIN": "gtk3",
+        "SDL_VIDEODRIVER": "wayland",
+        "_JAVA_AWT_WM_NONREPARENTING": "1",
+    }
+    for key, value in defaults.items():
+        env.setdefault(key, value)
+    env["XDG_CURRENT_DESKTOP"] = "sway"
+    env["XDG_SESSION_TYPE"] = "wayland"
+
+    home = os.path.expanduser("~")
+    local_bin = os.path.join(home, ".local", "bin")
+    path_parts = env.get("PATH", "").split(":")
+    if local_bin not in path_parts:
+        env["PATH"] = local_bin + (":" + env["PATH"] if env.get("PATH") else "")
+
+    return loaded, env
+
+
+def do_import(loaded, env):
+    tool = shutil.which("dbus-update-activation-environment", path=env.get("PATH"))
+    if not tool:
+        return 0
+    keys = sorted(set(loaded) | {
+        "PATH",
+        "WAYLAND_DISPLAY",
+        "XDG_CURRENT_DESKTOP",
+        "XDG_SESSION_TYPE",
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME",
+        "XDG_CACHE_HOME",
+        "XDG_STATE_HOME",
+        "XDG_DATA_DIRS",
+    })
+    subprocess.run(
+        [tool, "--systemd", *keys],
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    return 0
+
+
+def main(argv):
+    if any(arg in ("-h", "--help") for arg in argv):
+        print(__doc__.strip())
+        return 0
+
+    loaded, env = session_environment()
+
+    if "--import" in argv:
+        return do_import(loaded, env)
+
+    sway = shutil.which("sway", path=env.get("PATH"))
+    if not sway:
+        print("sway-session: sway not found", file=sys.stderr)
+        return 127
+
+    if env.get("DBUS_SESSION_BUS_ADDRESS"):
+        command = [sway, *argv]
+    else:
+        dbus_run = shutil.which("dbus-run-session", path=env.get("PATH"))
+        command = ([dbus_run, sway, *argv] if dbus_run else [sway, *argv])
+
+    # Match sway-custom: log compositor diagnostics to /tmp/sway.log.
+    try:
+        log_fd = os.open("/tmp/sway.log", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+        os.dup2(log_fd, 2)
+        os.close(log_fd)
+    except OSError:
+        pass
+
+    os.execvpe(command[0], command, env)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

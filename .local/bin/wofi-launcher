@@ -1,0 +1,11 @@
+#!/bin/sh
+# App launcher using Wofi, styled after the Adwaita Dark rofi theme.
+# Pressing the shortcut again while Wofi is open closes it.
+if pkill -x wofi 2>/dev/null; then
+    exit 0
+fi
+conf="$HOME/.config/wofi/config-launcher"
+style="$HOME/.config/wofi/style.css"
+wofi_bin="$HOME/.local/bin/wofi"
+[ -x "$wofi_bin" ] || wofi_bin=wofi
+exec "$wofi_bin" --conf "$conf" --style "$style" --show drun "$@"

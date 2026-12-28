@@ -30,10 +30,10 @@ binds {
 
     // Rofi (Adwaita Dark themed)
     Mod+W       { spawn "rofitoggle" "-show" "drun" "-show-icons"; }
-    Mod+Shift+W { spawn "rofimoji" "--use-icons" "--selector-args" "-theme adwaita-dark-emoji -l 8"; }
-    Mod+Grave   { spawn "rofitoggle" "-show" "window" "-theme" "adwaita-dark-alttab"; }
-    // Clipboard history via Rofi (requires `cliphist` package).
-    Mod+B       { spawn-sh "cliphist list | rofitoggle -dmenu -p '󰅌' | cliphist decode | wl-copy"; }
+    Mod+Shift+W { spawn "rofi-emoji"; }
+    Mod+Grave   { spawn "rofi-alttab"; }
+    // Clipboard history via cliphist + rofi (requires `cliphist`).
+    Mod+B       { spawn-sh "~/.config/sway/clipboard.sh"; }
 
     // ------------------------------------------------------------------------
     // Volume & Brightness (SwayOSD)

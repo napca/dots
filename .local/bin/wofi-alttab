@@ -1,0 +1,434 @@
+#!/usr/bin/env python3
+"""Wofi window switcher (Alt-Tab) for Sway and Niri.
+
+Lists open windows with icons through `wofi --dmenu` and focuses the selected
+window. Wofi's dmenu-print_line_num returns the 0-based input line, so the
+selection maps back reliably even when entries include image markup.
+"""
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+
+def run_json(args):
+    try:
+        result = subprocess.run(args, capture_output=True, text=True, check=False)
+        if result.returncode != 0:
+            return None
+        return json.loads(result.stdout)
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def sway_windows():
+    tree = run_json([shutil.which("swaymsg") or "swaymsg", "-t", "get_tree", "--raw"])
+    if not isinstance(tree, dict):
+        return []
+    windows = []
+
+    def walk(node):
+        # Skip windows hidden on the scratchpad workspace.
+        if node.get("type") == "workspace" and node.get("name") == "__i3_scratch":
+            return
+        props = node.get("window_properties") or {}
+        app_id = node.get("app_id") or props.get("class") or props.get("instance") or ""
+        name = node.get("name") or ""
+        if name and (app_id or props):
+            windows.append(
+                {
+                    "backend": "sway",
+                    "id": node.get("id"),
+                    "title": name,
+                    "app_id": app_id,
+                }
+            )
+            return
+        for child in (node.get("nodes") or []) + (node.get("floating_nodes") or []):
+            walk(child)
+
+    for output in tree.get("nodes") or []:
+        walk(output)
+    return windows
+
+
+def niri_windows():
+    data = run_json([shutil.which("niri") or "niri", "msg", "-j", "windows"])
+    if not isinstance(data, list):
+        return []
+    windows = []
+    for win in data:
+        if not isinstance(win, dict):
+            continue
+        title = win.get("title") or ""
+        app_id = win.get("app_id") or ""
+        if not title and not app_id:
+            continue
+        windows.append(
+            {
+                "backend": "niri",
+                "id": win.get("id"),
+                "title": title,
+                "app_id": app_id,
+            }
+        )
+    return windows
+
+
+def collect_windows():
+    if os.environ.get("NIRI_SOCKET") and shutil.which("niri"):
+        windows = niri_windows()
+        if windows:
+            return windows
+    if os.environ.get("SWAYSOCK") and shutil.which("swaymsg"):
+        return sway_windows()
+    # Fall back to whichever compositor responds.
+    windows = niri_windows()
+    return windows if windows else sway_windows()
+
+
+def application_dirs():
+    data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+    dirs = [data_home / "applications"]
+    dirs += [Path(p) / "applications" for p in data_dirs.split(":") if p]
+    return dirs
+
+
+def desktop_file_icon(path):
+    icon = ""
+    wm_class = ""
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                if line.startswith("["):
+                    if line.strip() != "[Desktop Entry]":
+                        break
+                    continue
+                if line.startswith("Icon="):
+                    icon = line[5:].strip()
+                elif line.startswith("StartupWMClass="):
+                    wm_class = line[16:].strip()
+                if icon and wm_class:
+                    break
+    except OSError:
+        return "", ""
+    return icon, wm_class
+
+
+def direct_desktop_icon(app_id, dirs):
+    if not app_id:
+        return ""
+    names = [app_id, app_id + ".desktop"]
+    seen = set()
+    for directory in dirs:
+        if not directory.is_dir():
+            continue
+        for name in names:
+            if name in seen:
+                continue
+            seen.add(name)
+            path = directory / name
+            if path.is_file():
+                icon, _ = desktop_file_icon(path)
+                if icon:
+                    return icon
+    return ""
+
+
+def desktop_index():
+    """Map desktop-file IDs / WM classes to their Icon= values."""
+    index = {}
+    for directory in application_dirs():
+        if not directory.is_dir():
+            continue
+        try:
+            entries = sorted(directory.rglob("*.desktop"))
+        except OSError:
+            continue
+        for path in entries:
+            icon, wm_class = desktop_file_icon(path)
+            if not icon:
+                continue
+            stem = path.name[:-8].casefold()
+            index.setdefault(stem, icon)
+            if wm_class:
+                index.setdefault(wm_class.casefold(), icon)
+    return index
+
+
+def cache_paths():
+    base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "wofi-alttab"
+    return base, base / "icons.json", base / "icons"
+
+
+def load_icon_cache(path):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if isinstance(data, dict) and data.get("version") == 1 and isinstance(data.get("icons"), dict):
+        return {str(k): str(v) for k, v in data["icons"].items() if isinstance(v, str)}
+    return {}
+
+
+def save_icon_cache(base, path, icons):
+    try:
+        base.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"version": 1, "icons": icons}), encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
+def rasterize_icon(source, icon_dir):
+    """Convert SVG icons to cached PNGs so wofi does not launch an SVG loader."""
+    if not source:
+        return None
+    path = Path(source)
+    if path.suffix.lower() != ".svg":
+        return source if path.is_file() else None
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    digest = hashlib.sha1(f"{path}|{stat.st_mtime_ns}|{stat.st_size}".encode()).hexdigest()[:24]
+    out = icon_dir / f"{digest}.png"
+    if out.is_file():
+        return str(out)
+    rsvg = shutil.which("rsvg-convert")
+    if not rsvg:
+        return source
+    try:
+        icon_dir.mkdir(parents=True, exist_ok=True)
+        tmp = icon_dir / f".{digest}.{os.getpid()}.png"
+        result = subprocess.run(
+            [rsvg, "-w", "128", "-h", "128", "-o", str(tmp), str(path)],
+            capture_output=True,
+            check=False,
+        )
+        if result.returncode == 0 and tmp.is_file():
+            os.replace(tmp, out)
+            return str(out)
+        tmp.unlink(missing_ok=True)
+    except OSError:
+        pass
+    return source
+
+
+def resolve_icon(app_id, desktops, icon_theme):
+    if not app_id:
+        return None
+
+    key = app_id.casefold()
+    candidates = [app_id, key.removesuffix(".desktop")]
+    last = key.removesuffix(".desktop").rsplit(".", 1)[-1]
+    if last not in candidates:
+        candidates.append(last)
+
+    desktop_icon = desktops.get(key) or desktops.get(key.removesuffix(".desktop"))
+    if desktop_icon:
+        candidates.append(desktop_icon)
+
+    for name in candidates:
+        if not name:
+            continue
+        if name.startswith("/"):
+            if os.path.isfile(name):
+                return name
+            continue
+        raw = name.strip('"\'')
+        if raw.startswith("/"):
+            if os.path.isfile(raw):
+                return raw
+            continue
+        try:
+            info = icon_theme.lookup_icon(raw, 64, 0)
+        except Exception:
+            info = None
+        if info:
+            filename = info.get_filename()
+            if filename and os.path.isfile(filename):
+                return filename
+    return None
+
+
+def clean_title(text):
+    text = re.sub(r"[\r\n\t]+", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    # Wofi's image parser treats colons as token delimiters.
+    text = text.replace(":", "\u2236")
+    if len(text) > 120:
+        text = text[:119] + "\u2026"
+    return text
+
+
+def entry_line(window, icon):
+    title = clean_title(window.get("title") or "")
+    app_id = window.get("app_id") or ""
+    label = title or app_id or "Untitled window"
+    if icon and ":" not in icon:
+        return f"img:{icon}:text:{label}"
+    return label
+
+
+def focus_window(window):
+    if window.get("id") is None:
+        return
+    if window["backend"] == "sway":
+        swaymsg = shutil.which("swaymsg")
+        if swaymsg:
+            subprocess.run(
+                [swaymsg, f"[con_id={window['id']}]", "focus"],
+                check=False,
+            )
+    elif window["backend"] == "niri":
+        niri = shutil.which("niri")
+        if niri:
+            subprocess.run(
+                [niri, "msg", "action", "focus-window", "--id", str(window["id"])],
+                check=False,
+            )
+
+
+def main():
+    # Toggle behavior: pressing the shortcut again closes an open Wofi.
+    if subprocess.run(
+        [shutil.which("pkill") or "pkill", "-x", "wofi"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    ).returncode == 0:
+        return 0
+
+    windows = collect_windows()
+    if not windows:
+        return 0
+
+    cache_base, cache_file, icon_dir = cache_paths()
+    icon_cache = load_icon_cache(cache_file)
+    cache_changed = False
+    icon_theme = None
+    theme_tried = False
+    fallback_desktops = None
+    dirs = application_dirs()
+    lines = []
+
+    for window in windows:
+        app_id = window.get("app_id") or ""
+        key = app_id.casefold()
+        source = icon_cache.get(key) if key else None
+        if source and not os.path.isfile(source):
+            source = None
+
+        if not source and key:
+            if not theme_tried:
+                theme_tried = True
+                try:
+                    import gi
+
+                    gi.require_version("Gtk", "3.0")
+                    from gi.repository import Gtk
+
+                    icon_theme = Gtk.IconTheme.get_default()
+                except Exception:
+                    icon_theme = None
+            if icon_theme is not None:
+                desktop_icon = direct_desktop_icon(app_id, dirs)
+                if not desktop_icon:
+                    if fallback_desktops is None:
+                        fallback_desktops = desktop_index()
+                    desktop_icon = fallback_desktops.get(key) or fallback_desktops.get(
+                        key.removesuffix(".desktop")
+                    )
+                desktops = {key: desktop_icon} if desktop_icon else {}
+                source = resolve_icon(app_id, desktops, icon_theme)
+                if source:
+                    icon_cache[key] = source
+                    cache_changed = True
+
+        icon = rasterize_icon(source, icon_dir) if source else None
+        lines.append(entry_line(window, icon))
+
+    if cache_changed:
+        save_icon_cache(cache_base, cache_file, icon_cache)
+
+    config_dir = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    wofi = f"{Path.home()}/.local/bin/wofi"
+    count = len(windows)
+    available = 1536
+    try:
+        import gi
+
+        gi.require_version("Gdk", "3.0")
+        from gi.repository import Gdk
+
+        display = Gdk.Display.get_default()
+        if display is not None:
+            monitor = display.get_primary_monitor() or display.get_monitor(0)
+            if monitor is not None:
+                area = monitor.get_workarea()
+                if area.width > 0:
+                    available = area.width
+    except Exception:
+        pass
+    # Lay entries out in rows when they no longer fit across the screen, and
+    # size the dock height to all rows so labels and icons are never clipped.
+    item_width = 96
+    spacing = 6
+    chrome = 44
+    max_width = max(280, available - 24)
+    max_columns = max(
+        1, (max_width - chrome + spacing) // (item_width + spacing)
+    )
+    columns = max(1, min(count, max_columns))
+    rows = (count + columns - 1) // columns
+    width = max(
+        280,
+        min(
+            max_width,
+            columns * item_width + (columns - 1) * spacing + chrome,
+        ),
+    )
+    command = [
+        wofi,
+        "--dmenu",
+        "--conf",
+        str(config_dir / "wofi" / "config-alttab"),
+        "--style",
+        str(config_dir / "wofi" / "style-alttab.css"),
+        f"--width={width}",
+        f"--columns={columns}",
+        f"--lines={rows}",
+    ]
+    try:
+        result = subprocess.run(
+            command,
+            input="\n".join(lines) + "\n",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return 1
+
+    if result.returncode != 0:
+        return result.returncode
+
+    selected = result.stdout.strip()
+    if not selected.isdigit():
+        return 0
+    index = int(selected)
+    if 0 <= index < len(windows):
+        focus_window(windows[index])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

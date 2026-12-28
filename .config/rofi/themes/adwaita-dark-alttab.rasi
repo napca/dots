@@ -1,6 +1,6 @@
 /**
  * Pastel Muted Adwaita Dark — Rofi Window Switcher (Alt-Tab) Theme
- * Matches SwayNC, Waybar, SwayOSD, and Niri
+ * Horizontal icon dock adapted from wofi/style-alttab.css.
  */
 
 * {
@@ -25,7 +25,7 @@
 window {
     location:         center;
     anchor:           center;
-    width:            58%;
+    width:            480px;
     dynamic:          true;
     background-color: transparent;
     children:         [ mainbox ];
@@ -33,19 +33,19 @@ window {
 }
 
 mainbox {
-    spacing:          8px;
+    spacing:          6px;
     dynamic:          true;
     children:         [ inputbar, message, listview ];
     background-color: transparent;
 }
 
 inputbar {
-    padding:          14px 18px;
+    padding:          8px 14px;
     spacing:          10px;
     background-color: @base;
     border:           1.5px solid;
     border-color:     @border-col;
-    border-radius:    20px;
+    border-radius:    18px;
     text-color:       @fg;
     children:         [ prompt, entry ];
 }
@@ -73,28 +73,30 @@ message {
 
 listview {
     layout:           vertical;
-    padding:          10px;
+    flow:             horizontal;
+    padding:          6px 8px;
     spacing:          4px;
     background-color: @base;
     border:           1.5px solid;
     border-color:     @border-col;
-    border-radius:    20px;
+    border-radius:    22px;
     dynamic:          true;
     cycle:            true;
-    columns:          1;
-    lines:            8;
+    columns:          8;
+    lines:            1;
     fixed-columns:    false;
+    scrollbar:        false;
 }
 
 element {
-    padding:          6px 12px;
-    margin:           2px;
-    border-radius:    14px;
+    padding:          8px 4px;
+    margin:           0px 2px;
+    border-radius:    16px;
     border:           1.5px solid;
     border-color:     transparent;
-    background-color: @item;
+    background-color: transparent;
     text-color:       @subtext;
-    orientation:      horizontal;
+    orientation:      vertical;
 }
 
 element.normal.active {
@@ -131,10 +133,9 @@ element.alternate.normal {
 }
 
 element-icon {
-    size:             32px;
-    padding:          2px;
-    margin:           0px 10px 0px 0px;
-    expand:           false;
+    size:             64px;
+    padding:          0px 0px 4px 0px;
+    horizontal-align: 0.5;
     vertical-align:   0.5;
     background-color: transparent;
 }
@@ -142,5 +143,7 @@ element-icon {
 element-text {
     background-color: transparent;
     text-color:       inherit;
+    horizontal-align: 0.5;
     vertical-align:   0.5;
+    font:             "Fira Sans 9";
 }

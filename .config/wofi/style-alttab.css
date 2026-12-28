@@ -1,0 +1,170 @@
+/*
+ * Pastel Muted Adwaita Dark — Wofi Window Switcher Dock
+ * Horizontal icon dock inspired by macOS app switcher; matches the Rofi
+ * Adwaita Dark palette used elsewhere.
+ */
+
+@define-color base          rgba(32, 32, 32, 0.48);
+@define-color border-col    rgba(255, 255, 255, 0.14);
+@define-color active-bg     rgba(74, 107, 148, 0.42);
+@define-color active-border #5f82ad;
+
+@define-color fg            #eceae6;
+@define-color subtext       #c8c6c2;
+@define-color muted         #8e8c88;
+@define-color accent        #5f82ad;
+@define-color placeholder_text_color #8e8c88;
+
+window,
+#window {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+#outer-box {
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+}
+
+#input {
+    margin: 0 0 6px 0;
+    padding: 8px 14px;
+    min-height: 0;
+    background-color: @base;
+    background-image: none;
+    color: @fg;
+    caret-color: @accent;
+    border: 1.5px solid @border-col;
+    border-radius: 18px;
+    box-shadow: none;
+    outline: none;
+    font-family: "Fira Sans";
+    font-size: 10pt;
+}
+
+#input:focus {
+    border-color: @border-col;
+    box-shadow: none;
+}
+
+#input image {
+    color: @muted;
+}
+
+#input placeholder {
+    color: @muted;
+}
+
+#input selection {
+    background-color: @active-bg;
+    color: @fg;
+}
+
+#scroll {
+    margin: 0;
+    padding: 6px 8px;
+    background-color: @base;
+    border: 1.5px solid @border-col;
+    border-radius: 22px;
+    box-shadow: none;
+}
+
+#scroll scrollbar {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+#scroll scrollbar.vertical {
+    min-width: 7px;
+}
+
+#scroll scrollbar.horizontal {
+    min-height: 7px;
+}
+
+#scroll scrollbar trough {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: none;
+    border-radius: 999px;
+    margin: 1px;
+}
+
+#scroll scrollbar slider {
+    min-width: 4px;
+    min-height: 4px;
+    margin: 1px;
+    border: none;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.26);
+}
+
+#scroll scrollbar slider:hover {
+    background-color: rgba(255, 255, 255, 0.38);
+}
+
+#scroll scrollbar slider:active {
+    background-color: @accent;
+}
+
+#scroll scrollbar button {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background-color: transparent;
+    color: transparent;
+}
+
+#scroll viewport {
+    background-color: transparent;
+    border: none;
+}
+
+#inner-box {
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+}
+
+#entry {
+    margin: 0 2px;
+    padding: 8px 10px;
+    min-width: 72px;
+    background-color: transparent;
+    color: @subtext;
+    border: 1.5px solid transparent;
+    border-radius: 16px;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+#entry:selected,
+#entry:selected:focus,
+#entry:focus {
+    background-color: @active-bg;
+    color: @fg;
+    border-color: @active-border;
+    outline: none;
+}
+
+/* Show every window title under its icon; highlight the selected one. */
+#text {
+    color: @subtext;
+    background-color: transparent;
+    font-family: "Fira Sans";
+    font-size: 9pt;
+    margin-top: 4px;
+}
+
+#entry:selected #text,
+#selected #text {
+    color: @fg;
+}
+
+#img {
+    margin: 0;
+    background-color: transparent;
+}

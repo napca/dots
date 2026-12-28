@@ -1,0 +1,366 @@
+rofi 2.1.2 smooth pixel scrolling (touchpad/wheel) for source/widgets/listview.c
+Apply from the rofi-2.1.2 source root:  patch -p1 < rofi-2.1.2-smooth-scroll.patch
+Build: meson setup build -Dcheck=disabled && ninja -C build
+
+--- a/source/widgets/listview.c
++++ b/source/widgets/listview.c
+@@ -27,6 +27,7 @@
+ 
+ #include "config.h"
+ #include <glib.h>
++#include <math.h>
+ #include <widgets/box.h>
+ #include <widgets/icon.h>
+ #include <widgets/listview.h>
+@@ -118,6 +119,12 @@
+ 
+   gboolean scrollbar_scroll;
+ 
++  // Smooth pixel scrolling state (wheel/touch).
++  gboolean smooth_active;
++  double smooth_pos;
++  double smooth_target;
++  guint smooth_timer;
++
+   guint32 last_click;
+   listview_mouse_activated_cb mouse_activated;
+   void *mouse_activated_data;
+@@ -250,6 +257,10 @@
+ 
+ static void listview_free(widget *wid) {
+   listview *lv = (listview *)wid;
++  if (lv->smooth_timer != 0) {
++    g_source_remove(lv->smooth_timer);
++    lv->smooth_timer = 0;
++  }
+   for (unsigned int i = 0; i < lv->cur_elements; i++) {
+     widget_free(WIDGET(lv->boxes[i].box));
+   }
+@@ -449,16 +460,162 @@
+   }
+ }
+ 
++static int listview_element_width(listview *lv) {
++  widget *wid = WIDGET(lv);
++  int spacing_hori =
++      distance_get_pixel(lv->spacing, ROFI_ORIENTATION_HORIZONTAL);
++  int width = lv->widget.w - widget_padding_get_padding_width(wid);
++  if (widget_enabled(WIDGET(lv->scrollbar))) {
++    width -= spacing_hori;
++    width -= widget_get_width(WIDGET(lv->scrollbar));
++  }
++  if (lv->cur_columns == 0) {
++    return width;
++  }
++  return (width - spacing_hori * (lv->cur_columns - 1)) / lv->cur_columns;
++}
++
++/* Describes the smooth scroll axis for the current layout.
++ * Returns FALSE when smooth scrolling is not applicable. */
++static gboolean listview_smooth_metrics(listview *lv, gboolean *horizontal,
++                                        unsigned int *step, double *pitch,
++                                        unsigned int *extra,
++                                        double *max_target) {
++  if (lv == NULL || lv->type != LISTVIEW || lv->max_rows == 0 ||
++      lv->req_elements <= lv->max_elements || lv->cur_columns == 0) {
++    return FALSE;
++  }
++  int spacing_vert = distance_get_pixel(lv->spacing, ROFI_ORIENTATION_VERTICAL);
++  int spacing_hori =
++      distance_get_pixel(lv->spacing, ROFI_ORIENTATION_HORIZONTAL);
++  double max_steps = 0;
++  if (lv->pack_direction == ROFI_ORIENTATION_VERTICAL &&
++      lv->menu_columns > 1) {
++    *horizontal = TRUE;
++    *step = lv->max_rows;
++    *pitch = listview_element_width(lv) + spacing_hori;
++    *extra = lv->max_rows;
++    unsigned int total_cols =
++        (lv->req_elements + lv->max_rows - 1) / lv->max_rows;
++    if (total_cols > lv->menu_columns) {
++      max_steps = total_cols - lv->menu_columns;
++    }
++  } else if (lv->pack_direction == ROFI_ORIENTATION_HORIZONTAL) {
++    *horizontal = FALSE;
++    *step = lv->menu_columns;
++    *pitch = lv->element_height + spacing_vert;
++    *extra = lv->menu_columns;
++    unsigned int total_rows =
++        (lv->req_elements + lv->menu_columns - 1) / lv->menu_columns;
++    if (total_rows > lv->max_rows) {
++      max_steps = total_rows - lv->max_rows;
++    }
++  } else {
++    *horizontal = FALSE;
++    *step = 1;
++    *pitch = lv->element_height + spacing_vert;
++    *extra = 1;
++    if (lv->req_elements > lv->max_rows) {
++      max_steps = lv->req_elements - lv->max_rows;
++    }
++  }
++  *max_target = max_steps * *pitch;
++  return *pitch > 0;
++}
++
++static void listview_smooth_clear(listview *lv) {
++  lv->smooth_active = FALSE;
++  lv->smooth_pos = 0;
++  lv->smooth_target = 0;
++}
++
++static gboolean listview_smooth_tick(gpointer data) {
++  listview *lv = data;
++  double diff = lv->smooth_target - lv->smooth_pos;
++  if (fabs(diff) < 0.6) {
++    lv->smooth_pos = lv->smooth_target;
++    lv->smooth_timer = 0;
++    if (lv->smooth_pos == 0 && lv->smooth_target == 0) {
++      lv->smooth_active = FALSE;
++    }
++    lv->rchanged = TRUE;
++    widget_queue_redraw(WIDGET(lv));
++    return G_SOURCE_REMOVE;
++  }
++  lv->smooth_pos += diff * 0.30;
++  lv->rchanged = TRUE;
++  widget_queue_redraw(WIDGET(lv));
++  return G_SOURCE_CONTINUE;
++}
++
++static void listview_smooth_scroll(listview *lv, double delta) {
++  gboolean horizontal;
++  unsigned int step, extra;
++  double pitch, max_target;
++  if (!listview_smooth_metrics(lv, &horizontal, &step, &pitch, &extra,
++                               &max_target)) {
++    return;
++  }
++  if (lv->smooth_target < 0) {
++    lv->smooth_target = 0;
++  }
++  lv->smooth_target += delta * pitch;
++  if (lv->smooth_target < 0) {
++    lv->smooth_target = 0;
++  }
++  if (lv->smooth_target > max_target) {
++    lv->smooth_target = max_target;
++  }
++  if (lv->smooth_pos < 0) {
++    lv->smooth_pos = 0;
++  }
++  if (lv->smooth_pos > max_target) {
++    lv->smooth_pos = max_target;
++  }
++  lv->smooth_active = TRUE;
++  lv->rchanged = TRUE;
++  widget_queue_redraw(WIDGET(lv));
++  if (lv->smooth_timer == 0) {
++    lv->smooth_timer = g_timeout_add(16, listview_smooth_tick, lv);
++  }
++}
++
+ static void listview_draw(widget *wid, cairo_t *draw) {
+   unsigned int offset = 0;
+   listview *lv = (listview *)wid;
+-  if (lv->scroll_type == LISTVIEW_SCROLL_PER_PAGE) {
++  gboolean smooth = FALSE;
++  gboolean smooth_horizontal = FALSE;
++  unsigned int smooth_step = 0, smooth_extra = 0;
++  double smooth_pitch = 0, smooth_max = 0, smooth_frac = 0;
++  if (lv->smooth_active &&
++      listview_smooth_metrics(lv, &smooth_horizontal, &smooth_step,
++                              &smooth_pitch, &smooth_extra, &smooth_max)) {
++    if (lv->smooth_target < 0) {
++      lv->smooth_target = 0;
++    }
++    if (lv->smooth_target > smooth_max) {
++      lv->smooth_target = smooth_max;
++    }
++    if (lv->smooth_pos < 0) {
++      lv->smooth_pos = 0;
++    }
++    if (lv->smooth_pos > smooth_max) {
++      lv->smooth_pos = smooth_max;
++    }
++    double steps = floor(lv->smooth_pos / smooth_pitch);
++    offset = (unsigned int)steps * smooth_step;
++    smooth_frac = lv->smooth_pos - steps * smooth_pitch;
++    smooth = TRUE;
++  } else if (lv->scroll_type == LISTVIEW_SCROLL_PER_PAGE) {
+     offset = scroll_per_page(lv);
+   } else if (lv->pack_direction == ROFI_ORIENTATION_VERTICAL) {
+     offset = scroll_continious_elements(lv);
+   } else {
+     offset = scroll_continious_rows(lv);
+   }
++  if (offset > lv->req_elements) {
++    offset = lv->req_elements;
++  }
+   // Set these all together to make sure they update consistently.
+   scrollbar_set_max_value(lv->scrollbar, lv->req_elements);
+   scrollbar_set_handle_length(lv->scrollbar, lv->cur_columns * lv->max_rows);
+@@ -482,7 +639,10 @@
+   if (lv->cur_elements > 0 && lv->max_rows > 0) {
+     // Set new x/y position.
+     unsigned int max = MIN(lv->cur_elements, lv->req_elements - offset);
+-    if (lv->rchanged) {
++    if (!smooth) {
++      max = MIN(max, lv->max_elements);
++    }
++    if (lv->rchanged || smooth) {
+       unsigned int width = lv->widget.w;
+       width -= widget_padding_get_padding_width(wid);
+       if (widget_enabled(WIDGET(lv->scrollbar))) {
+@@ -500,34 +660,52 @@
+           spacing_hori += 1;
+         }
+       }
++      int shift = smooth ? (int)lround(smooth_frac) : 0;
++      gboolean vertical_single =
++          smooth && !smooth_horizontal &&
++          lv->pack_direction == ROFI_ORIENTATION_VERTICAL;
+       for (unsigned int i = 0; i < max; i++) {
+-        if (lv->pack_direction == ROFI_ORIENTATION_HORIZONTAL) {
++        if (vertical_single) {
++          unsigned int ex = left_offset;
++          int ey = top_offset +
++                   (int)i * (lv->element_height + spacing_vert) - shift;
++          if (lv->reverse) {
++            ey = wid->h -
++                 (widget_padding_get_bottom(wid) +
++                  (int)i * (lv->element_height + spacing_vert)) -
++                 lv->element_height + shift;
++          }
++          widget_move(WIDGET(lv->boxes[i].box), ex, ey);
++          widget_resize(WIDGET(lv->boxes[i].box), element_width,
++                        lv->element_height);
++        } else if (lv->pack_direction == ROFI_ORIENTATION_HORIZONTAL) {
+           unsigned int ex = left_offset + ((i) % lv->cur_columns) *
+                                               (element_width + spacing_hori);
+-          unsigned int ey = 0;
++          int ey = 0;
+           if (lv->reverse) {
+             ey = wid->h -
+                  (widget_padding_get_bottom(wid) +
+                   ((i) / lv->cur_columns) *
+                       (lv->element_height + spacing_vert)) -
+-                 lv->element_height;
+-
++                 lv->element_height + shift;
+           } else {
+             ey = top_offset +
+-                 ((i) / lv->cur_columns) * (lv->element_height + spacing_vert);
++                 ((i) / lv->cur_columns) * (lv->element_height + spacing_vert) -
++                 shift;
+           }
+           widget_move(WIDGET(lv->boxes[i].box), ex, ey);
+           widget_resize(WIDGET(lv->boxes[i].box), element_width,
+                         lv->element_height);
+-
+         } else {
+-          unsigned int ex = left_offset + ((i) / lv->max_rows) *
+-                                              (element_width + spacing_hori);
+-
++          int ex = left_offset +
++                   ((i) / lv->max_rows) * (element_width + spacing_hori);
+           if ((i) / lv->max_rows == (lv->cur_columns - 1)) {
+             ex += d;
+           }
+-          unsigned int ey = 0;
++          if (smooth_horizontal) {
++            ex -= shift;
++          }
++          int ey = 0;
+           if (lv->reverse) {
+             ey = wid->h -
+                  (widget_padding_get_bottom(wid) +
+@@ -590,6 +768,18 @@
+     newne = MIN(lv->req_elements, lv->max_elements);
+     lv->cur_columns = lv->menu_columns;
+   }
++  if (lv->type == LISTVIEW) {
++    // Extra row/column of boxes for smooth scrolling partial items.
++    unsigned int extra = 0;
++    if (lv->pack_direction == ROFI_ORIENTATION_HORIZONTAL) {
++      extra = lv->menu_columns;
++    } else if (lv->menu_columns > 1) {
++      extra = lv->max_rows;
++    } else {
++      extra = 1;
++    }
++    newne = MIN(lv->req_elements, newne + extra);
++  }
+   for (unsigned int i = newne; i < lv->cur_elements; i++) {
+     widget_free(WIDGET(lv->boxes[i].box));
+   }
+@@ -620,6 +810,7 @@
+   if (lv->require_input && !lv->filtered) {
+     lv->req_elements = 0;
+   }
++  listview_smooth_clear(lv);
+   listview_set_selected(lv, lv->selected);
+   TICK_N("Set selected");
+   listview_recompute_elements(lv);
+@@ -652,6 +843,10 @@
+   if (lv == NULL) {
+     return;
+   }
++  if (lv->smooth_active || lv->smooth_pos != 0 || lv->smooth_target != 0) {
++    listview_smooth_clear(lv);
++    lv->rchanged = TRUE;
++  }
+   if (lv->req_elements > 0) {
+     lv->selected = MIN(selected, lv->req_elements - 1);
+     lv->barview.direction = LEFT_TO_RIGHT;
+@@ -709,6 +904,9 @@
+   }
+ 
+   unsigned int max = MIN(lv->cur_elements, lv->req_elements - lv->last_offset);
++  if (!lv->smooth_active) {
++    max = MIN(max, lv->max_elements);
++  }
+   unsigned int i;
+   for (i = 0; i < max && target == NULL; i++) {
+     widget *w = WIDGET(lv->boxes[i].box);
+@@ -729,16 +927,16 @@
+   listview *lv = (listview *)wid;
+   switch (action) {
+   case SCROLL_LEFT:
+-    listview_nav_left(lv);
++    listview_smooth_scroll(lv, -1.0);
+     break;
+   case SCROLL_RIGHT:
+-    listview_nav_right(lv);
++    listview_smooth_scroll(lv, 1.0);
+     break;
+   case SCROLL_DOWN:
+-    listview_nav_down(lv);
++    listview_smooth_scroll(lv, 1.0);
+     break;
+   case SCROLL_UP:
+-    listview_nav_up(lv);
++    listview_smooth_scroll(lv, -1.0);
+     break;
+   }
+   return WIDGET_TRIGGER_ACTION_RESULT_HANDLED;
+@@ -749,6 +947,9 @@
+     G_GNUC_UNUSED gint y, void *user_data) {
+   listview *lv = (listview *)user_data;
+   unsigned int max = MIN(lv->cur_elements, lv->req_elements - lv->last_offset);
++  if (!lv->smooth_active) {
++    max = MIN(max, lv->max_elements);
++  }
+   unsigned int i;
+   for (i = 0; i < max && WIDGET(lv->boxes[i].box) != wid; i++) {
+   }
+@@ -777,6 +978,9 @@
+                                                G_GNUC_UNUSED gint y) {
+   listview *lv = (listview *)wid->parent;
+   unsigned int max = MIN(lv->cur_elements, lv->req_elements - lv->last_offset);
++  if (!lv->smooth_active) {
++    max = MIN(max, lv->max_elements);
++  }
+   unsigned int i;
+   for (i = 0; i < max && WIDGET(lv->boxes[i].box) != wid; i++) {
+   }

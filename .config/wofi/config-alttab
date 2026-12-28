@@ -1,0 +1,21 @@
+# Window switcher dock (Super+Grave) — horizontal row of icons with a search
+# field and each window's title under its icon. The wofi-alttab wrapper
+# passes --width/--columns/--lines so the dock sizes to the open windows.
+matching=fuzzy
+insensitive=true
+allow_images=true
+parse_search=true
+dynamic_lines=true
+allow_markup=false
+hide_scroll=false
+cache_file=/dev/null
+dmenu-print_line_num=true
+
+prompt=Switch window...
+width=40%
+lines=1
+columns=8
+image_size=64
+homogeneous=true
+text_max_width=12
+entry_orientation=vertical

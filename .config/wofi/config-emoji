@@ -1,0 +1,22 @@
+# Emoji picker (Super+Shift+W) — themed after adwaita-dark-emoji.rasi.
+# Rofimoji's wofi selector reads the selected raw line, so do not enable
+# dmenu-print_line_num here. Rofimoji passes its own --allow-markup and -i.
+matching=fuzzy
+insensitive=true
+allow_markup=true
+parse_search=true
+dynamic_lines=true
+allow_images=false
+emoji_entry=true
+entry_orientation=vertical
+hide_scroll=false
+cache_file=/dev/null
+
+prompt=Search emoji...
+width=75%
+lines=3
+columns=6
+image_size=24
+homogeneous=true
+line_wrap=word
+text_max_width=32

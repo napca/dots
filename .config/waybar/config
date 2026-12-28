@@ -43,7 +43,7 @@
   "custom/apps": {
     "format": "󰀻",
     "tooltip": false,
-    "on-click": "rofitoggle -show drun -show-icons"
+    "on-click": "~/.local/bin/rofitoggle -show drun -show-icons"
   },
 
   "sway/workspaces": {

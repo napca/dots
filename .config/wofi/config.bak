@@ -1,0 +1,9 @@
+# Fuzzy search everywhere wofi is used (launcher, dmenu pickers).
+matching=fuzzy
+insensitive=true
+
+# Needed by the cliphist picker (.config/sway/clipboard.sh).
+allow_images=true
+parse_search=true
+image_size=96
+dynamic_lines=true

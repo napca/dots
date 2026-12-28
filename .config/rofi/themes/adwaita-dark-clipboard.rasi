@@ -1,0 +1,160 @@
+/**
+ * Pastel Muted Adwaita Dark — Rofi Clipboard History Theme
+ * Multi-column grid with large centered image thumbnails. Text entries
+ * hide the icon and wrap across the whole cell.
+ */
+
+* {
+    base:           rgba(32, 32, 32, 0.30);
+    item:           rgba(48, 48, 48, 0.25);
+    border-col:     rgba(255, 255, 255, 0.11);
+    active-bg:      rgba(74, 107, 148, 0.45);
+    active-border:  #5f82ad;
+    urgent-bg:      rgba(212, 122, 122, 0.22);
+
+    fg:             #eceae6;
+    subtext:        #c8c6c2;
+    muted:          #8e8c88;
+    accent:         #5f82ad;
+    red:            #d47a7a;
+
+    background-color: transparent;
+    text-color:       @fg;
+    highlight:        bold #7c9cc4;
+}
+
+window {
+    location:         center;
+    anchor:           center;
+    width:            70%;
+    dynamic:          true;
+    background-color: transparent;
+    children:         [ mainbox ];
+    border-radius:    20px;
+}
+
+mainbox {
+    spacing:          8px;
+    dynamic:          true;
+    children:         [ inputbar, message, listview ];
+    background-color: transparent;
+}
+
+inputbar {
+    padding:          12px 16px;
+    spacing:          10px;
+    background-color: @base;
+    border:           1.5px solid;
+    border-color:     @border-col;
+    border-radius:    20px;
+    text-color:       @fg;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    text-color:       @accent;
+    font:             "CommitMono Nerd Font 12";
+    padding:          0px 6px 0px 2px;
+}
+
+entry {
+    text-color:       @fg;
+    placeholder:      "Search clipboard...";
+    placeholder-color: @muted;
+}
+
+message {
+    padding:          10px 16px;
+    background-color: @base;
+    border:           1.5px solid;
+    border-color:     @border-col;
+    border-radius:    16px;
+    text-color:       @subtext;
+}
+
+listview {
+    layout:           vertical;
+    flow:             horizontal;
+    padding:          8px;
+    spacing:          6px;
+    background-color: @base;
+    border:           1.5px solid;
+    border-color:     @border-col;
+    border-radius:    20px;
+    dynamic:          true;
+    cycle:            true;
+    columns:          3;
+    lines:            3;
+    fixed-columns:    false;
+    scrollbar:        false;
+}
+
+element {
+    padding:          10px;
+    margin:           2px;
+    spacing:          6px;
+    border-radius:    14px;
+    border:           1.5px solid;
+    border-color:     transparent;
+    background-color: @item;
+    text-color:       @subtext;
+    orientation:      vertical;
+}
+
+element.selected.normal {
+    background-color: @active-bg;
+    border-color:     @active-border;
+    text-color:       @fg;
+}
+
+element.selected.urgent {
+    background-color: @urgent-bg;
+    border-color:     @red;
+    text-color:       @fg;
+}
+
+/* Text entries use the "active" state so their icon is hidden. */
+element.normal.active,
+element.alternate.active {
+    background-color: @item;
+    border-color:     transparent;
+    text-color:       @subtext;
+}
+
+element.selected.active {
+    background-color: @active-bg;
+    border-color:     @active-border;
+    text-color:       @fg;
+}
+
+element-icon {
+    size:             180px;
+    margin:           0px;
+    padding:          0px 0px 2px 0px;
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+    background-color: transparent;
+}
+
+/* Text rows have no icon; the wrapped text fills the whole cell. */
+element-icon.normal.active,
+element-icon.selected.active,
+element-icon.alternate.active {
+    enabled:          false;
+}
+
+element-text {
+    wrap:             true;
+    background-color: transparent;
+    text-color:       inherit;
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+    font:             "Fira Sans 10";
+}
+
+element-text.normal.active,
+element-text.selected.active,
+element-text.alternate.active {
+    horizontal-align: 0.0;
+    vertical-align:   0.5;
+}

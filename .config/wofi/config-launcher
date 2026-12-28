@@ -1,0 +1,20 @@
+# App launcher (Super+W / Waybar) — themed after rofi/themes/adwaita-dark.rasi.
+matching=fuzzy
+insensitive=true
+allow_images=true
+parse_search=true
+dynamic_lines=true
+allow_markup=false
+hide_scroll=false
+cache_file=/dev/null
+
+prompt=Search...
+width=70%
+lines=4
+columns=5
+image_size=48
+homogeneous=true
+entry_orientation=vertical
+line_wrap=word
+no_actions=true
+text_max_width=22

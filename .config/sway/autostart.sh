@@ -14,11 +14,12 @@ swaync &
 export XDG_CURRENT_DESKTOP=Sway
 export XDG_DESKTOP_PORTAL_DIR="$HOME/.config/xdg-desktop-portal"
 export KDE_CONNECT_ALLOWED_DESKTOPS=KDE,GNOME,Hyprland,sway,niri
+impo
 
 # Status bar (Adwaita Dark GTK theme)
 (
     sleep 0.6
-    waybar
+    GTK_THEME=adw-gtk3-dark waybar
 ) &
 
 # Desktop portal & tray applets
@@ -37,14 +38,7 @@ gnome-clocks --gapplication-service &
 # Music Player Daemon (MPD) + MPRIS bridge
 sleep 1
 (
-    killall mpd 2>/dev/null || true
-    mpd
-    mpc clear
-    mpc load all
-    mpc random
-    mpc repeat
-    mpc shuffle
-    mpd-mpris
+  mornye
 ) &
 playerctld daemon &
 

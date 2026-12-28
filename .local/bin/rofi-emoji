@@ -1,0 +1,9 @@
+#!/bin/sh
+# Emoji picker using rofimoji with rofi, styled after adwaita-dark-emoji.
+# Pressing the shortcut again while the picker is open closes it.
+if pkill -x rofi 2>/dev/null; then
+    exit 0
+fi
+theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/themes/adwaita-dark-emoji.rasi"
+PATH="$HOME/.local/bin:$PATH" exec rofimoji --use-icons --selector rofi \
+    --selector-args "-theme $theme -l 6" "$@"

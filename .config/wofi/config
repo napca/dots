@@ -1,0 +1,22 @@
+# Fuzzy search for wofi dmenu pickers (clipboard manager).
+matching=fuzzy
+insensitive=true
+
+# Clipboard picker (dmenu via .config/sway/clipboard.sh): one vertical column
+# with large image previews, compact text rows, and variable row heights.
+allow_images=true
+parse_search=true
+allow_markup=false
+image_size=180
+columns=1
+width=46%
+height=72%
+dynamic_lines=false
+dynamic_heights=true
+homogeneous=false
+entry_orientation=vertical
+line_wrap=word
+text_max_width=42
+hide_scroll=false
+dmenu-print_line_num=true
+cache_file=/dev/null

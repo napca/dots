@@ -1,0 +1,63 @@
+rofi 2.1.2 dmenu element-text wrap + state-driven widget visibility
+Apply after rofi-2.1.2-smooth-scroll.patch from the rofi-2.1.2 source root:
+  patch -p1 < rofi-2.1.2-smooth-scroll.patch
+  patch -p1 < rofi-2.1.2-dmenu-theme-extras.patch
+Build: meson setup build -Dcheck=disabled && ninja -C build
+
+--- a/source/widgets/textbox.c	2026-12-28 15:42:50.800034718 +0330
++++ b/source/widgets/textbox.c	2026-12-28 15:43:28.354743574 +0330
+@@ -75,6 +75,21 @@
+   textbox *tb = (textbox *)wid;
+   textbox_moveresize(tb, tb->widget.x, tb->widget.y, w, h);
+ }
++static void textbox_set_state(widget *wid, G_GNUC_UNUSED const char *state) {
++  textbox *tb = (textbox *)wid;
++  tb->yalign = rofi_theme_get_double(wid, "vertical-align", tb->yalign);
++  tb->yalign = MAX(0, MIN(1.0, tb->yalign));
++  tb->xalign = rofi_theme_get_double(wid, "horizontal-align", tb->xalign);
++  tb->xalign = MAX(0, MIN(1.0, tb->xalign));
++  if (tb->xalign < 0.2) {
++    pango_layout_set_alignment(tb->layout, PANGO_ALIGN_LEFT);
++  } else if (tb->xalign < 0.8) {
++    pango_layout_set_alignment(tb->layout, PANGO_ALIGN_CENTER);
++  } else {
++    pango_layout_set_alignment(tb->layout, PANGO_ALIGN_RIGHT);
++  }
++}
++
+ static int textbox_get_desired_height(widget *wid, const int width) {
+   textbox *tb = (textbox *)wid;
+   if ((tb->flags & TB_AUTOHEIGHT) == 0) {
+@@ -215,7 +230,15 @@
+   tb->widget.get_height = _textbox_get_height;
+   tb->widget.get_desired_height = textbox_get_desired_height;
+   tb->widget.get_desired_width = textbox_get_desired_width;
++  tb->widget.set_state = textbox_set_state;
+   tb->flags = flags;
++  // Allow themes to enable wrapping on any textbox (e.g. element-text).
++  if (rofi_theme_get_boolean(WIDGET(tb), "wrap",
++                             (tb->flags & TB_WRAP) == TB_WRAP)) {
++    tb->flags |= TB_WRAP;
++  } else {
++    tb->flags &= ~TB_WRAP;
++  }
+   tb->emode = PANGO_ELLIPSIZE_END;
+ 
+   tb->changed = FALSE;
+--- a/source/widgets/widget.c	2026-12-28 15:42:50.800126042 +0330
++++ b/source/widgets/widget.c	2026-12-28 15:42:50.887213365 +0330
+@@ -70,6 +70,14 @@
+     wid->border = rofi_theme_get_padding(wid, "border", wid->def_border);
+     wid->border_radius =
+         rofi_theme_get_padding(wid, "border-radius", wid->def_border_radius);
++    // Theme selectors may hide a widget in a specific state.
++    gboolean enabled = rofi_theme_get_boolean(wid, "enabled", TRUE);
++    if (wid->enabled != enabled) {
++      wid->enabled = enabled;
++      if (wid->parent) {
++        widget_update(wid->parent);
++      }
++    }
+     if (wid->set_state != NULL) {
+       wid->set_state(wid, state);
+     }

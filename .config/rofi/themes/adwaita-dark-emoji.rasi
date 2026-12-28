@@ -71,19 +71,20 @@ listview {
     dynamic:          true;
     cycle:            true;
     columns:          6;
-    lines:            8;
+    lines:            6;
     fixed-columns:    false;
 }
 
 element {
-    padding:          6px 8px;
+    padding:          6px 4px;
     margin:           2px;
+    spacing:          3px;
     border-radius:    14px;
     border:           1.5px solid;
     border-color:     transparent;
     background-color: @item;
     text-color:       @subtext;
-    orientation:      horizontal;
+    orientation:      vertical;
 }
 
 element.selected.normal {
@@ -97,8 +98,9 @@ element.alternate.normal {
 }
 
 element-icon {
-    size:             24px;
-    margin:           0px 8px 0px 0px;
+    size:             36px;
+    margin:           0px;
+    horizontal-align: 0.5;
     vertical-align:   0.5;
     background-color: transparent;
 }
@@ -106,5 +108,6 @@ element-icon {
 element-text {
     background-color: transparent;
     text-color:       inherit;
+    horizontal-align: 0.5;
     vertical-align:   0.5;
 }

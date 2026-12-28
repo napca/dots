@@ -73,7 +73,8 @@ message {
 
 listview {
     layout:           vertical;
-    padding:          10px;
+    flow:             horizontal;
+    padding:          8px;
     spacing:          4px;
     background-color: @base;
     border:           1.5px solid;
@@ -81,8 +82,8 @@ listview {
     border-radius:    20px;
     dynamic:          true;
     cycle:            true;
-    columns:          9;
-    lines:            7;
+    columns:          5;
+    lines:            4;
     fixed-columns:    false;
 }
 
@@ -132,7 +133,7 @@ element.alternate.normal {
 
 element-icon {
     size:             48px;
-    padding:          4px 0px 2px 0px;
+    padding:          2px 2px 4px 2px;
     horizontal-align: 0.5;
     vertical-align:   0.5;
     background-color: transparent;

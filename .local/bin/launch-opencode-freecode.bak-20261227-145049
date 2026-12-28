@@ -1,0 +1,296 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+  printf '\033[0;31m%s\033[0m\n' "$1" >&2
+  if [ -t 0 ]; then
+    read -r -p "Press Enter to close..." _ || true
+  fi
+  exit 1
+}
+
+info() {
+  printf '\033[0;36m%s\033[0m\n' "$1"
+}
+
+warn() {
+  printf '\033[0;33m%s\033[0m\n' "$1" >&2
+}
+
+command -v python3 >/dev/null 2>&1 || fail "Missing required command: python3"
+
+cfg_candidates() {
+  printf '%s\n' "$HOME/.freecode/native/desktop/config/opencode/opencode.json"
+  if [ -n "${XDG_CONFIG_HOME:-}" ]; then
+    printf '%s\n' "$XDG_CONFIG_HOME/freecode/native/desktop/config/opencode/opencode.json"
+    printf '%s\n' "$XDG_CONFIG_HOME/opencode/opencode.json"
+  fi
+  printf '%s\n' "$HOME/.config/freecode/native/desktop/config/opencode/opencode.json"
+}
+
+tcp_reachable() {
+  local base_url="$1"
+  python3 - "$base_url" <<'PY'
+import socket, sys
+from urllib.parse import urlparse
+
+u = urlparse(sys.argv[1])
+host = u.hostname
+port = u.port or (443 if u.scheme == "https" else 80)
+if not host:
+    sys.exit(1)
+
+try:
+    with socket.create_connection((host, port), timeout=1.2):
+        sys.exit(0)
+except OSError:
+    sys.exit(1)
+PY
+}
+
+# 1) Make sure Freecode is running (start it if we can find it)
+if ! pgrep -xi 'freecode' >/dev/null 2>&1; then
+  fc_bin=""
+  for candidate in \
+    "$HOME/.local/bin/freecode" \
+    "/usr/local/bin/freecode" \
+    "/usr/bin/freecode" \
+    "/opt/freecode/freecode" \
+    "$HOME/Applications/freecode.AppImage" \
+    "/opt/Freecode/freecode"
+  do
+    if [ -x "$candidate" ]; then
+      fc_bin="$candidate"
+      break
+    fi
+  done
+
+  if [ -z "$fc_bin" ] && command -v freecode >/dev/null 2>&1; then
+    fc_bin="$(command -v freecode)"
+  fi
+
+  if [ -n "$fc_bin" ]; then
+    info "Freecode is not running. Starting: $fc_bin"
+    setsid -f "$fc_bin" >/dev/null 2>&1
+  else
+    info "Freecode is not running and was not found in default locations. Open it manually."
+  fi
+fi
+
+# 2) Wait for a live relay (re-read config because Freecode rewrites it on launch)
+deadline=$((SECONDS + 60))
+key=""
+base=""
+
+while [ "$SECONDS" -lt "$deadline" ]; do
+  cfg_path=""
+  while IFS= read -r p; do
+    if [ -f "$p" ]; then
+      cfg_path="$p"
+      break
+    fi
+  done < <(cfg_candidates)
+
+  if [ -n "$cfg_path" ]; then
+    parsed="$(python3 - "$cfg_path" <<'PY' || true
+import json, sys
+try:
+    with open(sys.argv[1], "r", encoding="utf-8") as f:
+        data = json.load(f)
+    prov = (data.get("providers") or {}).get("freecode") or {}
+    settings = prov.get("settings") or {}
+    k = settings.get("apiKey") or ""
+    b = settings.get("baseURL") or ""
+    if k and b:
+        print(k)
+        print(b)
+except Exception:
+    pass
+PY
+)"
+    k="$(printf '%s\n' "$parsed" | sed -n '1p')"
+    b="$(printf '%s\n' "$parsed" | sed -n '2p')"
+    if [ -n "$k" ] && [ -n "$b" ] && tcp_reachable "$b"; then
+      key="$k"
+      base="$b"
+      break
+    fi
+  fi
+  sleep 0.7
+done
+
+if [ -z "$key" ] || [ -z "$base" ]; then
+  fail "Could not reach a live Freecode relay. Open Freecode, wait until its workspace is ready, then run this again."
+fi
+
+# 3) Sync live relay baseURL/apiKey into user's OpenCode config (so {env:...} never fails init)
+config_root="${XDG_CONFIG_HOME:-$HOME/.config}"
+user_dir="$config_root/opencode"
+user_json="$user_dir/opencode.json"
+user_jsonc="$user_dir/opencode.jsonc"
+
+if [ -f "$user_jsonc" ] && [ ! -f "$user_json" ]; then
+  warn "Note: $user_jsonc exists; JSONC is not auto-edited. Ensure freecode provider baseURL is set to: $base"
+else
+  info "Syncing freecode relay settings into $user_json"
+  mkdir -p "$user_dir"
+  backup_path=""
+  if [ -f "$user_json" ]; then
+    backup_path="${user_json}.bak-$(date +%Y%m%d-%H%M%S)"
+    cp -f "$user_json" "$backup_path"
+  fi
+
+  if ! python3 - "$user_json" "$backup_path" "$base" "$key" <<'PY'
+import json, sys
+
+target, backup, base_url, api_key = sys.argv[1:5]
+data = {}
+if backup:
+    try:
+        with open(backup, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            raise ValueError("Root JSON must be an object")
+    except Exception as exc:
+        print(f"Existing {target} is invalid JSON ({exc}). Fix it and retry.", file=sys.stderr)
+        sys.exit(1)
+
+providers = data.setdefault("providers", {})
+if not isinstance(providers, dict):
+    print(f"Existing {target} has non-object 'providers'. Fix it and retry.", file=sys.stderr)
+    sys.exit(1)
+
+def mk_model(name: str) -> dict:
+    return {
+        "name": name,
+        "capabilities": {
+            "tools": True,
+            "input": ["text", "image"],
+            "output": ["text"],
+        },
+        "limit": {
+            "context": 200000,
+            "output": 32768,
+        },
+    }
+
+prov = providers.get("freecode")
+if not isinstance(prov, dict):
+    prov = {
+        "name": "freecode",
+        "canonical": "anthropic",
+        "package": "@opencode/ai/providers/anthropic-compatible",
+        "models": {
+            "free": mk_model("DeepSeek 4.1 Flash 12-14"),
+            "muse-ember": mk_model("Muse Ember 1.1"),
+            "gemini-neon": mk_model("Gemini Helium"),
+        },
+    }
+
+settings = prov.get("settings")
+if not isinstance(settings, dict):
+    settings = {}
+settings["baseURL"] = base_url
+settings["apiKey"] = api_key
+prov["settings"] = settings
+providers["freecode"] = prov
+
+serialized = json.dumps(data, indent=2) + "\n"
+with open(target, "w", encoding="utf-8") as f:
+    f.write(serialized)
+
+with open(target, "r", encoding="utf-8") as f:
+    json.load(f)
+PY
+  then
+    if [ -n "$backup_path" ] && [ -f "$backup_path" ]; then
+      cp -f "$backup_path" "$user_json"
+    fi
+    fail "Failed to update $user_json safely."
+  fi
+fi
+
+# 4) Close only OpenCode Desktop + its managed engine (keep Freecode's engine alive)
+list_opencode_pids() {
+  python3 - <<'PY'
+import os, subprocess, sys
+
+try:
+    out = subprocess.check_output(["ps", "-eo", "pid=,comm=,args="], text=True, errors="replace")
+except Exception:
+    sys.exit(0)
+
+my_pid = os.getpid()
+for line in out.splitlines():
+    parts = line.strip().split(None, 2)
+    if len(parts) < 2:
+        continue
+    try:
+        pid = int(parts[0])
+    except ValueError:
+        continue
+    if pid == my_pid:
+        continue
+    comm = parts[1]
+    args = parts[2] if len(parts) > 2 else ""
+
+    if "/freecode/resources/engine/" in args or "\\freecode\\resources\\engine\\" in args:
+        continue
+
+    if comm == "opencode-desktop" or "/opencode-desktop" in args:
+        print(pid)
+    elif comm in ("opencode-cli", "opencode") and (
+        "ai.opencode.desktop" in args or "rune-opencode.stable" in args
+    ):
+        print(pid)
+PY
+}
+
+info "Closing OpenCode (window + background service)..."
+deadline=$((SECONDS + 10))
+while [ "$SECONDS" -lt "$deadline" ]; do
+  pids="$(list_opencode_pids || true)"
+  if [ -z "$pids" ]; then
+    break
+  fi
+  for pid in $pids; do
+    kill -TERM "$pid" 2>/dev/null || true
+  done
+  sleep 0.3
+  pids="$(list_opencode_pids || true)"
+  for pid in $pids; do
+    kill -KILL "$pid" 2>/dev/null || true
+  done
+  sleep 0.2
+done
+
+if [ -n "$(list_opencode_pids || true)" ]; then
+  fail "Could not close OpenCode. Close it manually and try again."
+fi
+
+# 5) Locate OpenCode Desktop and launch it with concrete relay env vars
+opencode_bin=""
+for candidate in \
+  "$HOME/.local/bin/opencode-desktop" \
+  "/usr/local/bin/opencode-desktop" \
+  "/usr/bin/opencode-desktop" \
+  "/opt/OpenCode/opencode-desktop" \
+  "$HOME/Applications/opencode-desktop.AppImage"
+do
+  if [ -x "$candidate" ]; then
+    opencode_bin="$candidate"
+    break
+  fi
+done
+
+if [ -z "$opencode_bin" ] && command -v opencode-desktop >/dev/null 2>&1; then
+  opencode_bin="$(command -v opencode-desktop)"
+fi
+
+if [ -z "$opencode_bin" ]; then
+  fail "OpenCode Desktop not found. Install it or edit the path in this script."
+fi
+
+info "Starting OpenCode with Freecode relay: $base"
+env FREECODE_RELAY_KEY="$key" FREECODE_RELAY_BASE_URL="$base" setsid -f "$opencode_bin" >/tmp/opencode-freecode.log 2>&1
+exit 0

@@ -1,0 +1,173 @@
+/*
+ * Pastel Muted Adwaita Dark — Wofi Launcher Theme
+ * Mirrors rofi/themes/adwaita-dark.rasi; matches SwayNC, Waybar,
+ * SwayOSD, and Niri.
+ */
+
+@define-color base          rgba(32, 32, 32, 0.30);
+@define-color item          rgba(48, 48, 48, 0.25);
+@define-color border-col    rgba(255, 255, 255, 0.11);
+@define-color active-bg     rgba(74, 107, 148, 0.45);
+@define-color active-border #5f82ad;
+
+@define-color fg            #eceae6;
+@define-color subtext       #c8c6c2;
+@define-color muted         #8e8c88;
+@define-color accent        #5f82ad;
+@define-color placeholder_text_color #8e8c88;
+
+window,
+#window {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+#outer-box {
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+}
+
+#input {
+    margin: 0 0 6px 0;
+    padding: 10px 16px;
+    min-height: 0;
+    background-color: @base;
+    background-image: none;
+    color: @fg;
+    caret-color: @accent;
+    border: 1.5px solid @border-col;
+    border-radius: 20px;
+    box-shadow: none;
+    outline: none;
+    font-family: "Fira Sans";
+    font-size: 10pt;
+}
+
+#input:focus {
+    border-color: @border-col;
+    box-shadow: none;
+}
+
+#input image {
+    color: @muted;
+}
+
+#input placeholder {
+    color: @muted;
+}
+
+#input selection {
+    background-color: @active-bg;
+    color: @fg;
+}
+
+#scroll {
+    margin: 0;
+    padding: 4px;
+    background-color: @base;
+    border: 1.5px solid @border-col;
+    border-radius: 20px;
+    box-shadow: none;
+}
+
+#scroll scrollbar {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+#scroll scrollbar.vertical {
+    min-width: 7px;
+}
+
+#scroll scrollbar.horizontal {
+    min-height: 7px;
+}
+
+#scroll scrollbar trough {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: none;
+    border-radius: 999px;
+    margin: 1px;
+}
+
+#scroll scrollbar slider {
+    min-width: 4px;
+    min-height: 4px;
+    margin: 1px;
+    border: none;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.26);
+}
+
+#scroll scrollbar slider:hover {
+    background-color: rgba(255, 255, 255, 0.38);
+}
+
+#scroll scrollbar slider:active {
+    background-color: @accent;
+}
+
+#scroll scrollbar button {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background-color: transparent;
+    color: transparent;
+}
+
+#scroll viewport {
+    background-color: transparent;
+}
+
+#inner-box {
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+}
+
+#entry {
+    margin: 1px;
+    padding: 4px 2px;
+    background-color: @item;
+    color: @subtext;
+    border: 1.5px solid transparent;
+    border-radius: 14px;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+#entry:selected,
+#entry:selected:focus,
+#entry:focus {
+    background-color: @active-bg;
+    color: @fg;
+    border-color: @active-border;
+    outline: none;
+}
+
+#text {
+    color: inherit;
+    background-color: transparent;
+    font-family: "Fira Sans";
+    font-size: 10pt;
+}
+
+#img {
+    margin: 0 0 2px 0;
+    background-color: transparent;
+}
+
+/* Keep expandable grid entries centred like non-expandable ones. */
+#entry expander {
+    -GtkExpander-expander-size: 0;
+}
+
+#entry expander arrow {
+    min-width: 0;
+    min-height: 0;
+    color: transparent;
+}

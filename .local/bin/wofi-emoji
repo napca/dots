@@ -1,0 +1,11 @@
+#!/bin/sh
+# Emoji picker using rofimoji with Wofi, styled after the Adwaita Dark
+# rofi emoji theme. Wofi has no emoji-icon support, so entries are emoji text.
+# Pressing the shortcut again while Wofi is open closes it.
+if pkill -x wofi 2>/dev/null; then
+    exit 0
+fi
+conf="$HOME/.config/wofi/config-emoji"
+style="$HOME/.config/wofi/style-emoji.css"
+PATH="$HOME/.local/bin:$PATH" exec rofimoji --selector wofi \
+    --selector-args "--conf \"$conf\" --style \"$style\"" "$@"

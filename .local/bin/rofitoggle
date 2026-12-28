@@ -1,6 +1,6 @@
 #!/bin/bash
-for i in "$@"; do
-    out+=" $i"
-done
-echo "$out"
-killall rofi || rofi $out
+# Toggle rofi: if a rofi instance is open, close it; otherwise launch with args.
+if pkill -x rofi 2>/dev/null; then
+    exit 0
+fi
+exec rofi "$@"
